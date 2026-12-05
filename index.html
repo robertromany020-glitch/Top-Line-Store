@@ -71,6 +71,9 @@
             backdrop-filter: blur(10px);
         }
     </style>
+    <!-- Firebase Compat SDKs for Firestore Realtime Sync -->
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 </head>
 <body class="bg-royal-cream min-h-screen flex flex-col justify-between">
 
@@ -793,6 +796,134 @@
             sortBy: 'featured'
         };
 
+        const firebaseConfig = {
+          apiKey: "AIzaSyBJ-mClLXP0-pv99z7m0D5itvvja4JERDA",
+          authDomain: "qotb-group.firebaseapp.com",
+          projectId: "qotb-group",
+          storageBucket: "qotb-group.firebasestorage.app",
+          messagingSenderId: "827123759264",
+          appId: "1:827123759264:web:df213ca8783fcf819bf1c5"
+        };
+
+        let db = null;
+        let firestoreReady = false;
+        let productsSeeded = false;
+        let adminSeeded = false;
+
+        function initFirebaseFirestore() {
+            try {
+                if (typeof firebase !== 'undefined') {
+                    const app = firebase.apps.length ? firebase.app() : firebase.initializeApp(firebaseConfig);
+                    db = firebase.firestore(app);
+                    firestoreReady = true;
+                    startRealtimeListeners();
+                }
+            } catch (err) {
+                console.warn('Firebase init fallback to localStorage:', err);
+                firestoreReady = false;
+            }
+        }
+
+        function syncProductToCloud(product) {
+            if (!firestoreReady || !db || !product || !product.id) return;
+            db.collection('products').doc(String(product.id)).set(product).catch(err => console.error('Firestore product save error:', err));
+        }
+
+        function deleteProductFromCloud(prodId) {
+            if (!firestoreReady || !db || !prodId) return;
+            db.collection('products').doc(String(prodId)).delete().catch(err => console.error('Firestore product delete error:', err));
+        }
+
+        function syncOrderToCloud(order) {
+            if (!firestoreReady || !db || !order || !order.id) return;
+            db.collection('orders').doc(String(order.id)).set(order).catch(err => console.error('Firestore order save error:', err));
+        }
+
+        function deleteOrderFromCloud(orderId) {
+            if (!firestoreReady || !db || !orderId) return;
+            db.collection('orders').doc(String(orderId)).delete().catch(err => console.error('Firestore order delete error:', err));
+        }
+
+        function syncUserToCloud(user) {
+            if (!firestoreReady || !db || !user || !user.id) return;
+            db.collection('users').doc(String(user.id)).set(user).catch(err => console.error('Firestore user save error:', err));
+        }
+
+        function startRealtimeListeners() {
+            if (!firestoreReady || !db) return;
+
+            db.collection('products').onSnapshot((snapshot) => {
+                if (snapshot.empty && !productsSeeded) {
+                    productsSeeded = true;
+                    const batch = db.batch();
+                    state.products.forEach(p => {
+                        const ref = db.collection('products').doc(String(p.id));
+                        batch.set(ref, p);
+                    });
+                    batch.commit().catch(err => console.error('Seed products error:', err));
+                    return;
+                }
+                productsSeeded = true;
+                const cloudProducts = [];
+                snapshot.forEach(doc => {
+                    const data = doc.data();
+                    cloudProducts.push({
+                        ...data,
+                        id: data.id || doc.id,
+                        stock: typeof data.stock === 'number' && !Number.isNaN(data.stock) ? Math.max(0, data.stock) : 10
+                    });
+                });
+                if (cloudProducts.length > 0) {
+                    state.products = cloudProducts;
+                    localStorage.setItem('qotb_products', JSON.stringify(state.products));
+                    renderProducts();
+                    renderAdminInventory();
+                    updateDashboardStats();
+                }
+            }, (err) => console.error('Products snapshot error:', err));
+
+            db.collection('orders').onSnapshot((snapshot) => {
+                const cloudOrders = [];
+                snapshot.forEach(doc => {
+                    const data = doc.data();
+                    cloudOrders.push({ ...data, id: data.id || doc.id });
+                });
+                state.orders = cloudOrders;
+                localStorage.setItem('qotb_orders', JSON.stringify(state.orders));
+                renderAdminOrders();
+                renderCustomerOrders();
+                updateDashboardStats();
+            }, (err) => console.error('Orders snapshot error:', err));
+
+            db.collection('users').onSnapshot((snapshot) => {
+                if (snapshot.empty && !adminSeeded) {
+                    adminSeeded = true;
+                    db.collection('users').doc(DEFAULT_ADMIN.id).set(DEFAULT_ADMIN).catch(err => console.error('Seed admin error:', err));
+                    return;
+                }
+                adminSeeded = true;
+                const cloudUsers = [];
+                snapshot.forEach(doc => {
+                    const data = doc.data();
+                    cloudUsers.push({ ...data, id: data.id || doc.id });
+                });
+                if (cloudUsers.length > 0) {
+                    state.users = cloudUsers;
+                    localStorage.setItem('qotb_users', JSON.stringify(state.users));
+                    if (state.currentUser) {
+                        const updatedCurrent = state.users.find(u => u.id === state.currentUser.id || u.email === state.currentUser.email);
+                        if (updatedCurrent) {
+                            state.currentUser = updatedCurrent;
+                            localStorage.setItem('qotb_session', JSON.stringify(state.currentUser));
+                            renderAuthNav();
+                        }
+                    }
+                    renderAdminUsers();
+                    updateDashboardStats();
+                }
+            }, (err) => console.error('Users snapshot error:', err));
+        }
+
         // Initialize Application
         window.addEventListener('DOMContentLoaded', () => {
             loadFromLocalStorage();
@@ -800,6 +931,7 @@
             renderProducts();
             updateCartUI();
             updateDashboardStats();
+            initFirebaseFirestore();
         });
 
         // Helper function to derive unique cart storage key per user
@@ -816,10 +948,8 @@
 
         // LocalStorage Load/Save Functions
         function loadFromLocalStorage() {
-            // Remove legacy shared cart key so carts remain strictly per user
             localStorage.removeItem('qotb_cart');
 
-            // Load Products
             const storedProducts = localStorage.getItem('qotb_products');
             state.products = storedProducts ? JSON.parse(storedProducts) : INITIAL_PRODUCTS;
             state.products = state.products.map(p => ({
@@ -828,7 +958,6 @@
             }));
             if (!storedProducts) localStorage.setItem('qotb_products', JSON.stringify(state.products));
 
-            // Load Users & ensure hidden admin exists in memory/storage
             const storedUsers = localStorage.getItem('qotb_users');
             state.users = storedUsers ? JSON.parse(storedUsers) : [DEFAULT_ADMIN];
             if (!state.users.some(u => u.email === DEFAULT_ADMIN.email)) {
@@ -836,14 +965,11 @@
                 localStorage.setItem('qotb_users', JSON.stringify(state.users));
             }
 
-            // Load Active Session User
             const storedSession = localStorage.getItem('qotb_session');
             state.currentUser = storedSession ? JSON.parse(storedSession) : null;
 
-            // Load Cart for Current User
             loadCurrentUserCart();
 
-            // Load Orders
             const storedOrders = localStorage.getItem('qotb_orders');
             state.orders = storedOrders ? JSON.parse(storedOrders) : [];
         }
@@ -1291,6 +1417,7 @@
 
             localStorage.removeItem('qotb_cart_guest');
             state.users.push(newUser);
+            syncUserToCloud(newUser);
             state.currentUser = newUser;
             state.cart = [];
 
@@ -1387,9 +1514,11 @@
             };
 
             deductOrderItemsFromStock(newOrder);
+            newOrder.items.forEach(item => { const p = state.products.find(pr => pr.id === item.id); if (p) syncProductToCloud(p); });
             state.orders.unshift(newOrder);
             state.cart = [];
             saveStateToLocalStorage();
+            syncOrderToCloud(newOrder);
             renderProducts();
             renderAdminInventory();
             updateDashboardStats();
@@ -1443,6 +1572,7 @@
 
             state.products.unshift(newProd);
             saveStateToLocalStorage();
+            syncProductToCloud(newProd);
             renderProducts();
             renderAdminInventory();
             updateDashboardStats();
@@ -1454,6 +1584,7 @@
             if (!confirm("هل أنت تأكد من رغبتك في حذف هذا المنتج من المتجر؟")) return;
             state.products = state.products.filter(p => p.id !== prodId);
             saveStateToLocalStorage();
+            deleteProductFromCloud(prodId);
             renderProducts();
             renderAdminInventory();
             updateDashboardStats();
@@ -1473,6 +1604,7 @@
             }
 
             saveStateToLocalStorage();
+            syncUserToCloud(user);
             renderAdminUsers();
             renderAuthNav();
             showToast(`تم تغيير صلاحية ${user.name} إلى (${user.role === 'admin' ? 'مسؤول' : 'عميل عادي'}) بنجاح`);
@@ -1570,6 +1702,7 @@
             const nextStock = Math.max(0, (prod.stock || 0) + delta);
             prod.stock = nextStock;
             saveStateToLocalStorage();
+            syncProductToCloud(prod);
             renderProducts();
             renderAdminInventory();
             updateDashboardStats();
@@ -1582,6 +1715,7 @@
             const parsed = parseInt(rawVal, 10);
             prod.stock = Number.isNaN(parsed) || parsed < 0 ? 0 : parsed;
             saveStateToLocalStorage();
+            syncProductToCloud(prod);
             renderProducts();
             renderAdminInventory();
             updateDashboardStats();
@@ -1614,6 +1748,8 @@
                     statusMsg = `تم تحديث الحالة إلى (${newStatus}) وتم خصم الكميات من المخزون`;
                 }
                 saveStateToLocalStorage();
+                syncOrderToCloud(order);
+                (order.items || []).forEach(item => { const p = state.products.find(pr => pr.id === item.id); if (p) syncProductToCloud(p); });
                 renderProducts();
                 renderAdminInventory();
                 renderAdminOrders();
@@ -1701,6 +1837,8 @@
             order.status = 'ملغي';
             restoreOrderItemsToStock(order);
             saveStateToLocalStorage();
+            syncOrderToCloud(order);
+            (order.items || []).forEach(item => { const p = state.products.find(pr => pr.id === item.id); if (p) syncProductToCloud(p); });
             renderProducts();
             renderAdminInventory();
             renderAdminOrders();
