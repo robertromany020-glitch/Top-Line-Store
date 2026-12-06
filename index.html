@@ -2309,7 +2309,7 @@
         }
 
         function updateDashboardStats() {
-            const totalSales = state.orders.reduce((sum, o) => sum + o.totalAmount, 0);
+            const totalSales = state.orders.filter(o => o.status !== 'ملغي').reduce((sum, o) => sum + o.totalAmount, 0);
             document.getElementById('statTotalSales').innerText = `${totalSales.toLocaleString()} ج.م`;
             document.getElementById('statTotalOrders').innerText = state.orders.length;
             document.getElementById('statTotalProducts').innerText = state.products.length;
