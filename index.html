@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Qotb Group | قطب جروب - للشيلان الفاخرة</title>
+    <title>Top Line Store | توب لاين ستور - آيفون، موبايلات، لابتوب واكسسوارات</title>
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts (Cairo) -->
@@ -19,13 +19,14 @@
                         cairo: ['Cairo', 'sans-serif'],
                     },
                     colors: {
-                        royal: {
-                            gold: '#D4AF37',
-                            burgundy: '#5B0E2D',
-                            burgundyHover: '#420A20',
-                            cream: '#FAF6F0',
-                            sand: '#E8D8C8',
-                            dark: '#1A1817',
+                        tech: {
+                            blue: '#0071E3',
+                            blueHover: '#0058B3',
+                            dark: '#0B0F19',
+                            card: '#161F33',
+                            accent: '#00F0FF',
+                            gold: '#FFD700',
+                            grayBg: '#0F172A'
                         }
                     }
                 }
@@ -35,87 +36,111 @@
     <style>
         * {
             -webkit-tap-highlight-color: transparent;
-            -webkit-touch-callout: none;
             user-select: none;
         }
-        input, textarea {
+        input, textarea, select {
             user-select: text;
-        }
-        button:focus, a:focus, input:focus, select:focus, textarea:focus {
-            outline: none !important;
-            box-shadow: none !important;
         }
         body {
             font-family: 'Cairo', sans-serif;
-            background-color: #FAF6F0;
-            color: #1A1817;
+            background-color: #0B0F19;
+            color: #F8FAFC;
         }
         ::-webkit-scrollbar {
             width: 8px;
         }
         ::-webkit-scrollbar-track {
-            background: #FAF6F0;
+            background: #0B0F19;
         }
         ::-webkit-scrollbar-thumb {
-            background: #D4AF37;
+            background: #0071E3;
             border-radius: 4px;
         }
-        .badge-gold {
-            background: linear-gradient(135deg, #D4AF37 0%, #AA7C11 100%);
-        }
-        .bg-burgundy-gradient {
-            background: linear-gradient(135deg, #5B0E2D 0%, #300516 100%);
+        
+        /* 3D Glassmorphism & Cyber Tech Styling */
+        .glass-panel {
+            background: rgba(22, 31, 51, 0.75);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(0, 240, 255, 0.15);
         }
         .glass-header {
-            background: rgba(250, 246, 240, 0.95);
-            backdrop-filter: blur(10px);
+            background: rgba(11, 15, 25, 0.85);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-b: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .card-3d {
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            transform-style: preserve-3d;
+            perspective: 1000px;
+        }
+        .card-3d:hover {
+            transform: translateY(-8px) rotateX(2deg) rotateY(-2deg);
+            box-shadow: 0 20px 40px -15px rgba(0, 240, 255, 0.25), 0 0 30px rgba(0, 113, 227, 0.3);
+            border-color: rgba(0, 240, 255, 0.4);
+        }
+        .glow-text {
+            text-shadow: 0 0 15px rgba(0, 240, 255, 0.6);
+        }
+        .glow-btn {
+            box-shadow: 0 0 20px rgba(0, 113, 227, 0.4);
+        }
+        .glow-btn:hover {
+            box-shadow: 0 0 30px rgba(0, 240, 255, 0.7);
         }
     </style>
     <!-- Firebase Compat SDKs for Firestore Realtime Sync -->
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 </head>
-<body class="bg-royal-cream min-h-screen flex flex-col justify-between">
+<body class="bg-tech-dark min-h-screen flex flex-col justify-between selection:bg-tech-accent selection:text-tech-dark">
 
     <!-- Notification Toast -->
-    <div id="toast" class="fixed bottom-5 left-5 z-50 bg-royal-dark text-white px-6 py-3 rounded-xl shadow-2xl transition-all duration-300 opacity-0 translate-y-10 pointer-events-none flex items-center space-x-3 space-x-reverse">
-        <i id="toastIcon" class="fas fa-check-circle text-royal-gold text-xl"></i>
-        <span id="toastMsg" class="font-semibold text-sm">تمت العملية بنجاح!</span>
+    <div id="toast" class="fixed bottom-5 left-5 z-50 glass-panel text-white px-6 py-3.5 rounded-2xl shadow-2xl transition-all duration-300 opacity-0 translate-y-10 pointer-events-none flex items-center space-x-3 space-x-reverse border border-tech-accent/40">
+        <i id="toastIcon" class="fas fa-check-circle text-tech-accent text-xl"></i>
+        <span id="toastMsg" class="font-bold text-sm">تمت العملية بنجاح!</span>
     </div>
 
     <!-- Header Navigation -->
-    <header class="sticky top-0 z-40 glass-header border-b border-royal-sand/60 shadow-sm transition-all duration-300">
+    <header class="sticky top-0 z-40 glass-header transition-all duration-300">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex items-center justify-between h-20">
                 
                 <!-- Logo -->
-                <div class="flex items-center space-x-4 space-x-reverse cursor-pointer" onclick="switchTab('shop')">
-                    <div class="w-12 h-12 rounded-full bg-burgundy-gradient flex items-center justify-center text-royal-gold text-2xl font-black shadow-md border-2 border-royal-gold">
-                        QG
+                <div class="flex items-center space-x-3 space-x-reverse cursor-pointer group" onclick="switchTab('shop')">
+                    <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-tech-blue via-tech-accent to-purple-600 p-0.5 shadow-lg group-hover:scale-105 transition transform">
+                        <div class="w-full h-full bg-tech-dark rounded-[14px] flex items-center justify-center">
+                            <i class="fab fa-apple text-white text-2xl group-hover:text-tech-accent transition"></i>
+                        </div>
                     </div>
                     <div>
-                        <h1 class="text-2xl font-black text-royal-burgundy tracking-wide">Qotb Group</h1>
-                        <p class="text-xs text-royal-gold font-semibold tracking-wider">قطب جروب - للشيلان الفاخرة</p>
+                        <h1 class="text-2xl font-black text-white tracking-wider flex items-center gap-1.5">
+                            TOP LINE <span class="text-xs px-2 py-0.5 bg-tech-blue/30 text-tech-accent rounded-full border border-tech-accent/40">STORE</span>
+                        </h1>
+                        <p class="text-[11px] text-gray-400 font-semibold tracking-widest">توب لاين - أبل، موبايلات ولابتوب</p>
                     </div>
                 </div>
 
                 <!-- Navigation Links -->
                 <nav class="hidden md:flex space-x-6 space-x-reverse items-center">
-                    <button onclick="switchTab('shop'); filterByCategory('all', this);" class="nav-link font-bold text-royal-burgundy hover:text-royal-gold transition">الرئيسية</button>
-                    <button onclick="switchTab('shop'); filterByCategory('حريمي', this);" class="nav-link text-gray-700 hover:text-royal-burgundy transition font-medium">شيلان حريمي</button>
-                    <button onclick="switchTab('shop'); filterByCategory('رجالي', this);" class="nav-link text-gray-700 hover:text-royal-burgundy transition font-medium">شيلان رجالي</button>
-                    <button onclick="switchTab('shop'); filterByCategory('العروض', this);" class="nav-link text-gray-700 hover:text-royal-burgundy transition font-medium flex items-center space-x-1 space-x-reverse">
+                    <button onclick="switchTab('shop'); filterByCategory('all', this);" class="nav-link font-bold text-tech-accent hover:text-white transition">الكل</button>
+                    <button onclick="switchTab('shop'); filterByCategory('آيفون', this);" class="nav-link text-gray-300 hover:text-tech-accent transition font-medium flex items-center gap-1"><i class="fab fa-apple text-xs"></i> آيفون</button>
+                    <button onclick="switchTab('shop'); filterByCategory('أندرويد', this);" class="nav-link text-gray-300 hover:text-tech-accent transition font-medium">أندرويد</button>
+                    <button onclick="switchTab('shop'); filterByCategory('لابتوب', this);" class="nav-link text-gray-300 hover:text-tech-accent transition font-medium">لابتوبات</button>
+                    <button onclick="switchTab('shop'); filterByCategory('إكسسوارات', this);" class="nav-link text-gray-300 hover:text-tech-accent transition font-medium">إكسسوارات</button>
+                    <button onclick="switchTab('shop'); filterByCategory('العروض', this);" class="nav-link text-gray-300 hover:text-tech-accent transition font-medium flex items-center space-x-1 space-x-reverse">
                         <span>العروض</span>
-                        <span class="bg-red-600 text-white text-[10px] px-1.5 py-0.5 rounded-full font-bold animate-pulse">خصومات</span>
+                        <span class="bg-gradient-to-r from-red-500 to-pink-600 text-white text-[10px] px-2 py-0.5 rounded-full font-black animate-pulse">HOT</span>
                     </button>
                     
-                    <!-- Customer My Orders Button (Visible when logged in) -->
-                    <button id="myOrdersNavBtn" onclick="switchTab('orders')" class="hidden bg-white hover:bg-royal-sand/40 text-royal-burgundy px-3 py-1.5 rounded-xl font-bold text-xs transition items-center gap-1.5 border border-royal-sand">
-                        <i class="fas fa-box-open text-royal-gold text-xs"></i> طلباتي
+                    <!-- Customer My Orders Button -->
+                    <button id="myOrdersNavBtn" onclick="switchTab('orders')" class="hidden glass-panel hover:bg-tech-blue/20 text-tech-accent px-3.5 py-1.5 rounded-xl font-bold text-xs transition items-center gap-1.5 border border-tech-accent/30">
+                        <i class="fas fa-box-open text-xs"></i> طلباتي
                     </button>
 
-                    <!-- Admin Panel Button (ONLY visible to Logged-In Admin) -->
-                    <button id="adminNavBtn" onclick="switchTab('admin')" class="hidden bg-royal-burgundy/10 text-royal-burgundy hover:bg-royal-burgundy hover:text-white px-3 py-1.5 rounded-xl font-bold text-xs transition items-center gap-1.5 border border-royal-burgundy/30">
+                    <!-- Admin Panel Button -->
+                    <button id="adminNavBtn" onclick="switchTab('admin')" class="hidden bg-gradient-to-r from-purple-600 to-tech-blue text-white hover:opacity-90 px-3.5 py-1.5 rounded-xl font-bold text-xs transition items-center gap-1.5 shadow-lg shadow-purple-900/40">
                         <i class="fas fa-user-shield text-xs"></i> لوحة الإدارة
                     </button>
                 </nav>
@@ -123,25 +148,23 @@
                 <!-- Search & Actions -->
                 <div class="flex items-center space-x-3 space-x-reverse">
                     <!-- Search Input -->
-                    <div class="relative hidden lg:block w-52">
-                        <input type="text" id="searchInput" oninput="handleSearch()" placeholder="ابحث في قطب جروب..." 
-                            class="w-full bg-white/80 border border-royal-sand text-sm rounded-full py-2 px-4 pr-10 focus:outline-none focus:border-royal-gold transition">
+                    <div class="relative hidden lg:block w-56">
+                        <input type="text" id="searchInput" oninput="handleSearch()" placeholder="ابحث عن آيفون، لابتوب..." 
+                            class="w-full bg-tech-card/80 border border-gray-700/80 text-gray-200 text-xs rounded-full py-2 px-4 pr-10 focus:outline-none focus:border-tech-accent transition">
                         <i class="fas fa-search absolute left-3 top-2.5 text-gray-400"></i>
                     </div>
 
                     <!-- Cart Trigger Button -->
-                    <button onclick="toggleCartDrawer()" class="relative p-2.5 bg-white border border-royal-sand/80 rounded-full text-royal-burgundy hover:bg-royal-sand/30 transition shadow-sm">
+                    <button onclick="toggleCartDrawer()" class="relative p-2.5 glass-panel rounded-full text-tech-accent hover:bg-tech-blue/30 transition shadow-lg border border-tech-accent/30">
                         <i class="fas fa-shopping-bag text-lg"></i>
-                        <span id="cartBadge" class="absolute -top-1 -right-1 badge-gold text-white text-[11px] font-bold w-5 h-5 rounded-full flex items-center justify-center border-2 border-white">0</span>
+                        <span id="cartBadge" class="absolute -top-1 -right-1 bg-gradient-to-r from-tech-accent to-tech-blue text-tech-dark text-[11px] font-black w-5 h-5 rounded-full flex items-center justify-center border-2 border-tech-dark shadow">0</span>
                     </button>
 
                     <!-- Auth Profile / Login Button Container -->
-                    <div id="authNavContainer">
-                        <!-- Rendered dynamically by JS -->
-                    </div>
+                    <div id="authNavContainer"></div>
 
                     <!-- Mobile Menu Button -->
-                    <button onclick="toggleMobileMenu()" class="md:hidden p-2 text-royal-burgundy text-xl focus:outline-none">
+                    <button onclick="toggleMobileMenu()" class="md:hidden p-2 text-white text-xl focus:outline-none">
                         <i class="fas fa-bars"></i>
                     </button>
                 </div>
@@ -149,20 +172,22 @@
         </div>
 
         <!-- Mobile Navigation Menu -->
-        <div id="mobileMenu" class="hidden md:hidden bg-white border-b border-royal-sand px-4 pt-2 pb-4 space-y-2">
-            <input type="text" id="mobileSearchInput" oninput="handleSearch('mobile')" placeholder="ابحث في الشيلان..." 
-                class="w-full bg-royal-cream border border-royal-sand text-sm rounded-lg py-2 px-4 mb-3 focus:outline-none">
-            <button onclick="switchTab('shop'); filterByCategory('all', this); toggleMobileMenu()" class="block w-full text-right py-2 font-bold text-royal-burgundy">الرئيسية</button>
-            <button onclick="switchTab('shop'); filterByCategory('حريمي', this); toggleMobileMenu()" class="block w-full text-right py-2 text-gray-700">شيلان حريمي</button>
-            <button onclick="switchTab('shop'); filterByCategory('رجالي', this); toggleMobileMenu()" class="block w-full text-right py-2 text-gray-700">شيلان رجالي</button>
-            <button onclick="switchTab('shop'); filterByCategory('العروض', this); toggleMobileMenu()" class="block w-full text-right py-2 text-red-600 font-bold">العروض والخصومات</button>
+        <div id="mobileMenu" class="hidden md:hidden glass-panel border-b border-gray-800 px-4 pt-2 pb-4 space-y-2">
+            <input type="text" id="mobileSearchInput" oninput="handleSearch('mobile')" placeholder="ابحث عن أجهزة واكسسوارات..." 
+                class="w-full bg-tech-dark border border-gray-700 text-sm rounded-xl py-2 px-4 mb-3 text-white focus:outline-none">
+            <button onclick="switchTab('shop'); filterByCategory('all', this); toggleMobileMenu()" class="block w-full text-right py-2 font-bold text-tech-accent">الكل</button>
+            <button onclick="switchTab('shop'); filterByCategory('آيفون', this); toggleMobileMenu()" class="block w-full text-right py-2 text-gray-300">آيفون Apple</button>
+            <button onclick="switchTab('shop'); filterByCategory('أندرويد', this); toggleMobileMenu()" class="block w-full text-right py-2 text-gray-300">أندرويد</button>
+            <button onclick="switchTab('shop'); filterByCategory('لابتوب', this); toggleMobileMenu()" class="block w-full text-right py-2 text-gray-300">لابتوبات وبوك</button>
+            <button onclick="switchTab('shop'); filterByCategory('إكسسوارات', this); toggleMobileMenu()" class="block w-full text-right py-2 text-gray-300">إكسسوارات وشواحن</button>
+            <button onclick="switchTab('shop'); filterByCategory('العروض', this); toggleMobileMenu()" class="block w-full text-right py-2 text-red-400 font-bold">العروض والتخفيضات 🔥</button>
             
-            <button id="mobileMyOrdersBtn" onclick="switchTab('orders'); toggleMobileMenu()" class="hidden w-full text-right py-2 font-bold text-royal-burgundy border-t border-gray-100">
-                <i class="fas fa-box-open ml-1 text-royal-gold"></i> طلباتي وحالة الشحن
+            <button id="mobileMyOrdersBtn" onclick="switchTab('orders'); toggleMobileMenu()" class="hidden w-full text-right py-2 font-bold text-tech-accent border-t border-gray-800">
+                <i class="fas fa-box-open ml-1"></i> طلباتي وحالة الشحن
             </button>
 
-            <button id="mobileAdminBtn" onclick="switchTab('admin'); toggleMobileMenu()" class="hidden w-full text-right py-2 font-bold text-royal-burgundy border-t border-gray-100">
-                <i class="fas fa-user-shield ml-1"></i> لوحة إدارة Qotb Group
+            <button id="mobileAdminBtn" onclick="switchTab('admin'); toggleMobileMenu()" class="hidden w-full text-right py-2 font-bold text-purple-400 border-t border-gray-800">
+                <i class="fas fa-user-shield ml-1"></i> لوحة إدارة Top Line Store
             </button>
         </div>
     </header>
@@ -172,35 +197,45 @@
         
         <!-- View 1: Shop Page -->
         <div id="shopTab">
-            <!-- Hero Banner Section -->
-            <section class="relative bg-burgundy-gradient text-white overflow-hidden py-14 lg:py-20 mb-10 shadow-inner">
+            <!-- Hero Banner 3D Cyber Section -->
+            <section class="relative overflow-hidden py-16 lg:py-24 mb-12">
+                <div class="absolute inset-0 bg-gradient-to-r from-tech-dark via-tech-card to-purple-950/40 opacity-90"></div>
+                <div class="absolute -top-24 -left-24 w-96 h-96 bg-tech-accent/20 rounded-full blur-3xl pointer-events-none"></div>
+                <div class="absolute -bottom-24 -right-24 w-96 h-96 bg-tech-blue/30 rounded-full blur-3xl pointer-events-none"></div>
+
                 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-                    <div class="grid md:grid-cols-2 gap-8 items-center">
+                    <div class="grid md:grid-cols-2 gap-12 items-center">
                         <div class="space-y-6 text-center md:text-right">
-                            <span class="inline-block bg-royal-gold/20 text-royal-gold border border-royal-gold/40 px-4 py-1.5 rounded-full text-xs font-bold tracking-wide">
-                                👑 تشكيلة Qotb Group الحصرية
+                            <span class="inline-flex items-center gap-2 bg-tech-accent/10 text-tech-accent border border-tech-accent/30 px-4 py-1.5 rounded-full text-xs font-bold tracking-wide backdrop-blur-md">
+                                <i class="fas fa-bolt text-tech-gold animate-bounce"></i> Top Line Store - التكنولوجيا بين يديك
                             </span>
-                            <h2 class="text-3xl sm:text-5xl font-black leading-tight text-white">
-                                الفخامة والأصالة في عالم الشيلان الميشلان والكشمير والصوف
+                            <h2 class="text-3xl sm:text-6xl font-black leading-tight text-white tracking-tight">
+                                أحدث أجهزة <span class="text-transparent bg-clip-text bg-gradient-to-r from-tech-accent via-tech-blue to-purple-400 glow-text">آيفون، لابتوبات</span> واكسسوارات أصلية
                             </h2>
-                            <p class="text-royal-sand/90 text-sm sm:text-base leading-relaxed max-w-xl">
-                                مرحباً بكم في مجموعة قطب (Qotb Group). نقدم لكم أجود الشيلان والمطرزة التي تجمع بين الدفء الملوكي والأناقة العصرية للرجال والسيدات.
+                            <p class="text-gray-300 text-sm sm:text-base leading-relaxed max-w-xl">
+                                وجهتك الأولى لشراء أجهزة أبل، الهواتف الذكية، وأقوى لابتوبات الألعاب والأعمال مع ضمان الجودة وأفضل أسعار في مصر.
                             </p>
                             <div class="flex flex-wrap gap-4 justify-center md:justify-start pt-2">
-                                <a href="#catalog" class="badge-gold hover:opacity-90 text-white font-bold py-3.5 px-8 rounded-xl shadow-lg transition duration-300 transform hover:-translate-y-0.5 inline-flex items-center space-x-2 space-x-reverse">
-                                    <span>تسوق التشكيلة الآن</span>
+                                <a href="#catalog" class="bg-gradient-to-r from-tech-blue to-tech-accent hover:opacity-95 text-tech-dark font-black py-3.5 px-8 rounded-2xl shadow-xl shadow-tech-blue/30 transition transform hover:-translate-y-1 inline-flex items-center space-x-2 space-x-reverse glow-btn">
+                                    <span>تصفح المنتجات الآن</span>
                                     <i class="fas fa-arrow-left text-sm"></i>
                                 </a>
-                                <button onclick="filterByCategory('العروض', this)" class="bg-white/10 hover:bg-white/20 text-white border border-white/20 font-semibold py-3.5 px-6 rounded-xl transition">
-                                    تصفح العروض الخاصة
+                                <button onclick="filterByCategory('آيفون', this)" class="glass-panel text-white hover:bg-white/10 font-bold py-3.5 px-6 rounded-2xl transition border border-white/20">
+                                    <i class="fab fa-apple ml-1 text-tech-accent"></i> قسم الآيفون
                                 </button>
                             </div>
                         </div>
 
-                        <!-- Hero Banner Clean Shawl Image (No Price Overlay) -->
+                        <!-- Hero 3D Card Display -->
                         <div class="relative flex justify-center">
-                            <div class="w-full max-w-md bg-white/10 backdrop-blur-md p-3 rounded-3xl border border-white/20 shadow-2xl overflow-hidden">
-                                <img id="heroImage" src="https://eg.jumia.is/aC3Tm80oPcc1Womrb_Y9r6jJUks=/fit-in/500x500/filters:fill(white)/product/35/3781531/1.jpg?1785" alt="شيلان قطب جروب الفاخرة" class="w-full h-88 object-cover rounded-2xl shadow-md">
+                            <div class="w-full max-w-md glass-panel p-4 rounded-3xl border border-tech-accent/30 shadow-2xl relative group card-3d">
+                                <div class="absolute inset-0 bg-gradient-to-br from-tech-accent/10 to-transparent rounded-3xl pointer-events-none"></div>
+                                <img id="heroImage" src="https://media.miamicenters.com/uploads/2026/09/iPhone-18.webp?v=93c8ec600d19a5f01bd14a31e6bf56cd22df0f9b379d7818d846df0ef03becdb" 
+                                    alt="Top Line Store iPhone" class="w-full h-80 object-cover rounded-2xl shadow-2xl">
+                                <div class="mt-4 flex items-center justify-between text-xs text-gray-300">
+                                    <span class="font-bold text-tech-accent flex items-center gap-1"><i class="fas fa-shield-alt"></i> ضمان وحماية أصلية 100%</span>
+                                    <span class="bg-tech-blue/30 text-white font-bold px-3 py-1 rounded-full border border-tech-blue/50">Top Line Mobile</span>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -208,24 +243,25 @@
             </section>
 
             <!-- Product Catalog Section -->
-            <section id="catalog" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-20">
+            <section id="catalog" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-24">
                 
                 <!-- Category Filter Pills & Controls -->
-                <div class="flex flex-col md:flex-row justify-between items-center gap-4 mb-8 border-b border-royal-sand/80 pb-6">
+                <div class="flex flex-col md:flex-row justify-between items-center gap-4 mb-10 border-b border-gray-800 pb-6">
                     <!-- Filter Pills -->
-                    <div class="flex flex-wrap gap-2 justify-center md:justify-start w-full md:w-auto" id="categoryButtons">
-                        <button onclick="filterByCategory('all', this)" class="cat-btn active bg-royal-burgundy text-white px-5 py-2.5 rounded-xl font-bold text-sm shadow-md transition">الكل</button>
-                        <button onclick="filterByCategory('حريمي', this)" class="cat-btn bg-white text-gray-700 border border-royal-sand hover:bg-royal-sand/30 px-5 py-2.5 rounded-xl font-semibold text-sm transition">شيلان حريمي 👩</button>
-                        <button onclick="filterByCategory('رجالي', this)" class="cat-btn bg-white text-gray-700 border border-royal-sand hover:bg-royal-sand/30 px-5 py-2.5 rounded-xl font-semibold text-sm transition">شيلان رجالي 👨</button>
-                        <button onclick="filterByCategory('كشمير', this)" class="cat-btn bg-white text-gray-700 border border-royal-sand hover:bg-royal-sand/30 px-5 py-2.5 rounded-xl font-semibold text-sm transition">كشمير فاخر 🧵</button>
-                        <button onclick="filterByCategory('صوف', this)" class="cat-btn bg-white text-gray-700 border border-royal-sand hover:bg-royal-sand/30 px-5 py-2.5 rounded-xl font-semibold text-sm transition">صوف جوخ 🐑</button>
+                    <div class="flex flex-wrap gap-2.5 justify-center md:justify-start w-full md:w-auto" id="categoryButtons">
+                        <button onclick="filterByCategory('all', this)" class="cat-btn active bg-tech-blue text-white px-5 py-2.5 rounded-xl font-bold text-xs shadow-lg shadow-tech-blue/30 transition">الكل ⚡</button>
+                        <button onclick="filterByCategory('آيفون', this)" class="cat-btn glass-panel text-gray-300 hover:text-white px-5 py-2.5 rounded-xl font-bold text-xs transition border border-gray-700/60"><i class="fab fa-apple text-tech-accent ml-1"></i> آيفون</button>
+                        <button onclick="filterByCategory('أندرويد', this)" class="cat-btn glass-panel text-gray-300 hover:text-tech-accent px-5 py-2.5 rounded-xl font-bold text-xs transition border border-gray-700/60 hover:border-tech-accent/40"><i class="fab fa-android text-emerald-400 ml-1"></i> أندرويد</button>
+                        <button onclick="filterByCategory('لابتوب', this)" class="cat-btn glass-panel text-gray-300 hover:text-white px-5 py-2.5 rounded-xl font-bold text-xs transition border border-gray-700/60">لابتوب 💻</button>
+                        <button onclick="filterByCategory('إكسسوارات', this)" class="cat-btn glass-panel text-gray-300 hover:text-white px-5 py-2.5 rounded-xl font-bold text-xs transition border border-gray-700/60">إكسسوارات 🎧</button>
+                        <button onclick="filterByCategory('العروض', this)" class="cat-btn glass-panel text-red-400 hover:text-white px-5 py-2.5 rounded-xl font-bold text-xs transition border border-red-500/40">العروض 🔥</button>
                     </div>
 
                     <!-- Sort dropdown -->
                     <div class="flex items-center space-x-3 space-x-reverse w-full md:w-auto justify-end">
-                        <label for="sortBy" class="text-xs font-bold text-gray-600 whitespace-nowrap">ترتيب حسب:</label>
-                        <select id="sortBy" onchange="sortProducts()" class="bg-white border border-royal-sand text-sm font-medium rounded-xl py-2 px-3 focus:outline-none focus:border-royal-gold">
-                            <option value="featured">الأحدث والأبرز</option>
+                        <label for="sortBy" class="text-xs font-bold text-gray-400 whitespace-nowrap">ترتيب حسب:</label>
+                        <select id="sortBy" onchange="sortProducts()" class="bg-tech-card border border-gray-700 text-xs text-white font-medium rounded-xl py-2 px-3 focus:outline-none focus:border-tech-accent">
+                            <option value="featured">الأحدث والمنتجات المميزة</option>
                             <option value="price-low">السعر: من الأقل للأعلى</option>
                             <option value="price-high">السعر: من الأعلى للأقل</option>
                             <option value="rating">أعلى تقييم</option>
@@ -234,96 +270,94 @@
                 </div>
 
                 <!-- Products Grid -->
-                <div id="productsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                <div id="productsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-7">
                     <!-- Dynamic Product Cards Injected Here by JS -->
                 </div>
 
                 <!-- Empty State -->
-                <div id="emptyState" class="hidden text-center py-16 bg-white rounded-3xl border border-royal-sand/50 my-8">
-                    <i class="fas fa-search text-5xl text-royal-gold/60 mb-4"></i>
-                    <h3 class="text-xl font-bold text-royal-burgundy mb-2">لم نجد أي شيلان تطابق بحثك</h3>
-                    <p class="text-gray-500 text-sm mb-4">جرب البحث بكلمات أخرى أو اختر فئة مختلفة</p>
-                    <button onclick="filterByCategory('all', this)" class="bg-royal-burgundy text-white text-sm font-bold py-2.5 px-6 rounded-xl hover:bg-royal-burgundyHover transition">إظهار جميع المنتجات</button>
+                <div id="emptyState" class="hidden text-center py-20 glass-panel rounded-3xl border border-gray-800 my-8">
+                    <i class="fas fa-mobile-alt text-5xl text-tech-accent/40 mb-4 animate-pulse"></i>
+                    <h3 class="text-xl font-bold text-white mb-2">لم نجد أي أجهزة تطابق بحثك</h3>
+                    <p class="text-gray-400 text-xs mb-5">جرب البحث بكلمات أخرى أو اختر فئة مختلفة من الأعلى</p>
+                    <button onclick="filterByCategory('all', this)" class="bg-tech-blue text-white text-xs font-bold py-3 px-6 rounded-xl hover:bg-tech-blueHover transition shadow-lg">إظهار كافة المنتجات</button>
                 </div>
             </section>
         </div>
 
         <!-- View 1.5: Customer Orders & Shipment Tracking Page -->
         <div id="ordersTab" class="hidden max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-8 bg-white p-6 rounded-3xl border border-royal-sand shadow-sm gap-4">
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-8 glass-panel p-6 rounded-3xl border border-gray-800 shadow-xl gap-4">
                 <div class="flex items-center space-x-4 space-x-reverse">
-                    <div class="w-12 h-12 bg-burgundy-gradient text-royal-gold rounded-2xl flex items-center justify-center text-2xl font-bold shadow border border-royal-gold/40">
+                    <div class="w-12 h-12 bg-gradient-to-tr from-tech-blue to-tech-accent text-tech-dark rounded-2xl flex items-center justify-center text-2xl font-bold shadow-lg">
                         <i class="fas fa-shipping-fast"></i>
                     </div>
                     <div>
-                        <h2 class="text-2xl font-black text-royal-burgundy">متابعة طلباتي وحالة الشحن</h2>
-                        <p class="text-xs text-gray-500">شاهد لحظياً إذا كان طلبك قيد التجهيز، في فترة الشحن، أو تم توصيله واستلامه</p>
+                        <h2 class="text-2xl font-black text-white">متابعة طلباتي وحالة الشحن</h2>
+                        <p class="text-xs text-gray-400">تابع أجهزتك المطلوبة لحظياً من التجهيز حتى الاستلام</p>
                     </div>
                 </div>
-                <button onclick="switchTab('shop')" class="bg-royal-sand/40 hover:bg-royal-sand text-royal-burgundy px-4 py-2 rounded-xl text-sm font-bold transition">
-                    <i class="fas fa-arrow-right ml-2"></i> العودة للمتجر
+                <button onclick="switchTab('shop')" class="glass-panel hover:bg-white/10 text-tech-accent px-4 py-2 rounded-xl text-xs font-bold transition border border-tech-accent/30">
+                    <i class="fas fa-arrow-right ml-2"></i> العودة للكتالوج
                 </button>
             </div>
 
-            <div id="customerOrdersList" class="space-y-5">
-                <!-- Customer orders rendered dynamically -->
-            </div>
+            <div id="customerOrdersList" class="space-y-6"></div>
         </div>
 
         <!-- View 2: Protected Admin Dashboard (Admin Only) -->
         <div id="adminTab" class="hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
             <!-- Header for Dashboard -->
-            <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 bg-white p-6 rounded-3xl border border-royal-sand shadow-sm gap-4">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 glass-panel p-6 rounded-3xl border border-gray-800 shadow-xl gap-4">
                 <div class="flex items-center space-x-4 space-x-reverse">
-                    <div class="w-12 h-12 bg-royal-burgundy text-royal-gold rounded-2xl flex items-center justify-center text-2xl font-bold shadow">
+                    <div class="w-12 h-12 bg-gradient-to-tr from-purple-600 to-tech-blue text-white rounded-2xl flex items-center justify-center text-2xl font-bold shadow-lg">
                         <i class="fas fa-user-shield"></i>
                     </div>
                     <div>
-                        <h2 class="text-2xl font-black text-royal-burgundy">لوحة إدارة Qotb Group</h2>
-                        <p class="text-xs text-gray-500">مرحباً بك في مركز التحكم وإدارة المبيعات والمنتجات والعملاء</p>
+                        <h2 class="text-2xl font-black text-white">لوحة إدارة Top Line Store</h2>
+                        <p class="text-xs text-gray-400">مركز التحكم بالمنتجات، مخزون الآيفون والموبايلات والطلبات الواردة</p>
                     </div>
                 </div>
-                <button onclick="switchTab('shop')" class="bg-royal-sand/40 hover:bg-royal-sand text-royal-burgundy px-4 py-2 rounded-xl text-sm font-bold transition">
+                <button onclick="switchTab('shop')" class="glass-panel hover:bg-white/10 text-tech-accent px-4 py-2 rounded-xl text-xs font-bold transition border border-tech-accent/30">
                     <i class="fas fa-arrow-right ml-2"></i> العودة للمتجر
                 </button>
             </div>
 
             <!-- Dashboard Stats Summary Cards -->
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-8">
-                <div class="bg-white p-5 rounded-2xl border border-royal-sand/70 shadow-sm flex items-center space-x-4 space-x-reverse">
-                    <div class="w-12 h-12 bg-green-100 text-green-700 rounded-xl flex items-center justify-center text-xl font-bold">
+                <div class="glass-panel p-5 rounded-2xl border border-gray-800 flex items-center space-x-4 space-x-reverse">
+                    <div class="w-12 h-12 bg-emerald-500/20 text-emerald-400 rounded-xl flex items-center justify-center text-xl font-bold border border-emerald-500/30">
                         <i class="fas fa-coins"></i>
                     </div>
                     <div>
-                        <p class="text-xs text-gray-500 font-bold">إجمالي المبيعات</p>
-                        <h4 id="statTotalSales" class="text-xl font-black text-royal-burgundy">0 ج.م</h4>
+                        <p class="text-xs text-gray-400 font-bold">إجمالي المبيعات</p>
+                        <h4 id="statTotalSales" class="text-xl font-black text-white">0 ج.م</h4>
                     </div>
                 </div>
-                <div class="bg-white p-5 rounded-2xl border border-royal-sand/70 shadow-sm flex items-center space-x-4 space-x-reverse">
-                    <div class="w-12 h-12 bg-blue-100 text-blue-700 rounded-xl flex items-center justify-center text-xl font-bold">
+                <div class="glass-panel p-5 rounded-2xl border border-gray-800 flex items-center space-x-4 space-x-reverse">
+                    <div class="w-12 h-12 bg-tech-blue/20 text-tech-accent rounded-xl flex items-center justify-center text-xl font-bold border border-tech-blue/30">
                         <i class="fas fa-shopping-basket"></i>
                     </div>
                     <div>
-                        <p class="text-xs text-gray-500 font-bold">إجمالي الطلبات</p>
-                        <h4 id="statTotalOrders" class="text-xl font-black text-royal-burgundy">0</h4>
+                        <p class="text-xs text-gray-400 font-bold">إجمالي الطلبات</p>
+                        <h4 id="statTotalOrders" class="text-xl font-black text-white">0</h4>
                     </div>
                 </div>
-                <div class="bg-white p-5 rounded-2xl border border-royal-sand/70 shadow-sm flex items-center space-x-4 space-x-reverse">
-                    <div class="w-12 h-12 bg-amber-100 text-amber-700 rounded-xl flex items-center justify-center text-xl font-bold">
-                        <i class="fas fa-boxes-packing"></i>
+                <div class="glass-panel p-5 rounded-2xl border border-gray-800 flex items-center space-x-4 space-x-reverse">
+                    <div class="w-12 h-12 bg-amber-500/20 text-amber-400 rounded-xl flex items-center justify-center text-xl font-bold border border-amber-500/30">
+                        <i class="fas fa-mobile"></i>
                     </div>
                     <div>
-                        <p class="text-xs text-gray-500 font-bold">عدد الشيلان بالمتجر</p>
-                        <h4 id="statTotalProducts" class="text-xl font-black text-royal-burgundy">0</h4>
+                        <p class="text-xs text-gray-400 font-bold">الأجهزة بالمتجر</p>
+                        <h4 id="statTotalProducts" class="text-xl font-black text-white">0</h4>
                     </div>
                 </div>
-                <div class="bg-white p-5 rounded-2xl border border-royal-sand/70 shadow-sm flex items-center space-x-4 space-x-reverse">
-                    <div class="w-12 h-12 bg-purple-100 text-purple-700 rounded-xl flex items-center justify-center text-xl font-bold">
+                <div class="glass-panel p-5 rounded-2xl border border-gray-800 flex items-center space-x-4 space-x-reverse">
+                    <div class="w-12 h-12 bg-purple-500/20 text-purple-400 rounded-xl flex items-center justify-center text-xl font-bold border border-purple-500/30">
                         <i class="fas fa-users"></i>
                     </div>
                     <div>
-                        <p class="text-xs text-gray-500 font-bold">العملاء المسجلين</p>
-                        <h4 id="statTotalUsers" class="text-xl font-black text-royal-burgundy">0</h4>
+                        <p class="text-xs text-gray-400 font-bold">العملاء المسجلين</p>
+                        <h4 id="statTotalUsers" class="text-xl font-black text-white">0</h4>
                     </div>
                 </div>
             </div>
@@ -331,58 +365,76 @@
             <!-- Admin Grid Layout -->
             <div class="grid lg:grid-cols-3 gap-8">
                 <!-- Form: Add New Product -->
-                <div class="lg:col-span-1 bg-white p-6 rounded-3xl border border-royal-sand shadow-sm h-fit">
-                    <h3 class="text-lg font-bold text-royal-burgundy mb-4 border-b pb-2 flex items-center justify-between">
-                        <span>إضافة شال جديد</span>
-                        <i class="fas fa-plus-circle text-royal-gold"></i>
+                <div class="lg:col-span-1 glass-panel p-6 rounded-3xl border border-gray-800 h-fit shadow-xl">
+                    <h3 class="text-lg font-bold text-white mb-4 border-b border-gray-800 pb-2 flex items-center justify-between">
+                        <span>إضافة جهاز / منتج جديد</span>
+                        <i class="fas fa-plus-circle text-tech-accent"></i>
                     </h3>
                     <form id="addProductForm" onsubmit="handleAddNewProduct(event)" class="space-y-4">
                         <div>
-                            <label class="block text-xs font-bold text-gray-700 mb-1">اسم الشال</label>
-                            <input type="text" id="newTitle" required placeholder="مثال: شال قطب كشمير ملكي" class="w-full bg-royal-cream border border-royal-sand rounded-xl p-2.5 text-sm focus:outline-none focus:border-royal-gold">
+                            <label class="block text-xs font-bold text-gray-300 mb-1">اسم الجهاز / المنتج</label>
+                            <input type="text" id="newTitle" required placeholder="مثال: iPhone 15 Pro Max 256GB" class="w-full bg-tech-dark border border-gray-700 rounded-xl p-2.5 text-xs text-white focus:outline-none focus:border-tech-accent">
                         </div>
                         <div class="grid grid-cols-2 gap-3">
                             <div>
-                                <label class="block text-xs font-bold text-gray-700 mb-1">الفئة</label>
-                                <select id="newCategory" required class="w-full bg-royal-cream border border-royal-sand rounded-xl p-2.5 text-sm">
-                                    <option value="حريمي">حريمي</option>
-                                    <option value="رجالي">رجالي</option>
+                                <label class="block text-xs font-bold text-gray-300 mb-1">الفئة</label>
+                                <select id="newCategory" required class="w-full bg-tech-dark border border-gray-700 rounded-xl p-2.5 text-xs text-white focus:outline-none">
+                                    <option value="آيفون">آيفون Apple</option>
+                                    <option value="موبايلات">موبايل أندرويد</option>
+                                    <option value="لابتوب">لابتوب / بوك</option>
+                                    <option value="إكسسوارات">إكسسوارات</option>
                                 </select>
                             </div>
                             <div>
-                                <label class="block text-xs font-bold text-gray-700 mb-1">الخامة</label>
-                                <select id="newMaterial" required class="w-full bg-royal-cream border border-royal-sand rounded-xl p-2.5 text-sm">
-                                    <option value="ميشلان">ميشلان</option>
-                                    <option value="كشمير">كشمير</option>
-                                    <option value="صوف">صوف</option>
-                                    <option value="حرير">حرير</option>
-                                    <option value="قطن">قطن</option>
+                                <label class="block text-xs font-bold text-gray-300 mb-1">الماركة / نوع الموبايل</label>
+                                <select id="newMaterial" onchange="toggleCustomBrandField()" required class="w-full bg-tech-dark border border-gray-700 rounded-xl p-2.5 text-xs text-white focus:outline-none focus:border-tech-accent">
+                                    <option value="أبل Apple">أبل Apple</option>
+                                    <option value="سامسونج Samsung">سامسونج Samsung</option>
+                                    <option value="شاومي Xiaomi">شاومي Xiaomi</option>
+                                    <option value="ريلمي Realme">ريلمي Realme</option>
+                                    <option value="أوبو OPPO">أوبو OPPO</option>
+                                    <option value="فيفو Vivo">فيفو Vivo</option>
+                                    <option value="هونر Honor">هونر Honor</option>
+                                    <option value="ون بلس OnePlus">ون بلس OnePlus</option>
+                                    <option value="جوجل بكسل Google Pixel">جوجل بكسل Google Pixel</option>
+                                    <option value="إنفينيكس Infinix">إنفينيكس Infinix</option>
+                                    <option value="تكنو Tecno">تكنو Tecno</option>
+                                    <option value="موتورولا Motorola">موتورولا Motorola</option>
+                                    <option value="أنكر Anker">أنكر Anker</option>
+                                    <option value="ديل Dell / HP">ديل Dell / HP</option>
+                                    <option value="كتابة يدوية">كتابة يدوية (أدخل نوع موبايل أندرويد)</option>
                                 </select>
                             </div>
+                        </div>
+                        <div id="customBrandContainer" class="hidden">
+                            <label class="block text-xs font-bold text-tech-accent mb-1">اكتب نوع / ماركة الموبايل الأندرويد يدويًا</label>
+                            <input type="text" id="newCustomBrand" placeholder="مثال: Samsung Galaxy A55 أو Xiaomi Redmi Note 13..." class="w-full bg-tech-dark border border-tech-accent/60 rounded-xl p-2.5 text-xs text-white focus:outline-none">
+                        </div>
+                        <div class="grid grid-cols-3 gap-3">
                         </div>
                         <div class="grid grid-cols-3 gap-3">
                             <div>
-                                <label class="block text-xs font-bold text-gray-700 mb-1">السعر (ج.م)</label>
-                                <input type="number" id="newPrice" min="1" required placeholder="1200" class="w-full bg-royal-cream border border-royal-sand rounded-xl p-2.5 text-sm">
+                                <label class="block text-xs font-bold text-gray-300 mb-1">السعر (ج.م)</label>
+                                <input type="number" id="newPrice" min="1" required placeholder="54000" class="w-full bg-tech-dark border border-gray-700 rounded-xl p-2.5 text-xs text-white">
                             </div>
                             <div>
-                                <label class="block text-xs font-bold text-gray-700 mb-1">السعر القديم</label>
-                                <input type="number" id="newOldPrice" placeholder="1500" class="w-full bg-royal-cream border border-royal-sand rounded-xl p-2.5 text-sm">
+                                <label class="block text-xs font-bold text-gray-300 mb-1">السعر القديم</label>
+                                <input type="number" id="newOldPrice" placeholder="58000" class="w-full bg-tech-dark border border-gray-700 rounded-xl p-2.5 text-xs text-white">
                             </div>
                             <div>
-                                <label class="block text-xs font-bold text-gray-700 mb-1">الكمية بالمخزون</label>
-                                <input type="number" id="newStock" min="0" required value="10" placeholder="10" class="w-full bg-royal-cream border border-royal-sand rounded-xl p-2.5 text-sm">
+                                <label class="block text-xs font-bold text-gray-300 mb-1">الكمية بالمخزون</label>
+                                <input type="number" id="newStock" min="0" required value="5" placeholder="5" class="w-full bg-tech-dark border border-gray-700 rounded-xl p-2.5 text-xs text-white">
                             </div>
                         </div>
                         <div>
-                            <label class="block text-xs font-bold text-gray-700 mb-1">رابط صورة الشال (URL)</label>
-                            <input type="url" id="newImageUrl" placeholder="https://images.unsplash.com/..." class="w-full bg-royal-cream border border-royal-sand rounded-xl p-2.5 text-sm">
+                            <label class="block text-xs font-bold text-gray-300 mb-1">رابط صورة المنتج (URL)</label>
+                            <input type="url" id="newImageUrl" placeholder="https://images.unsplash.com/..." class="w-full bg-tech-dark border border-gray-700 rounded-xl p-2.5 text-xs text-white">
                         </div>
                         <div>
-                            <label class="block text-xs font-bold text-gray-700 mb-1">وصف المنتج</label>
-                            <textarea id="newDesc" rows="2" placeholder="وصف النقشة والخامة..." class="w-full bg-royal-cream border border-royal-sand rounded-xl p-2.5 text-sm"></textarea>
+                            <label class="block text-xs font-bold text-gray-300 mb-1">وصف المنتج والمواصفات</label>
+                            <textarea id="newDesc" rows="2" placeholder="المساحة، اللون، الضمان والمواصفات..." class="w-full bg-tech-dark border border-gray-700 rounded-xl p-2.5 text-xs text-white"></textarea>
                         </div>
-                        <button type="submit" class="w-full badge-gold text-white font-bold py-3 rounded-xl shadow transition hover:opacity-95">
+                        <button type="submit" class="w-full bg-gradient-to-r from-tech-blue to-tech-accent text-tech-dark font-black py-3 rounded-xl shadow-lg hover:opacity-95 transition">
                             نشر المنتج بالمتجر
                         </button>
                     </form>
@@ -391,44 +443,38 @@
                 <!-- Inventory, Orders Log & Customers Management View -->
                 <div class="lg:col-span-2 space-y-8">
                     <!-- Inventory / Stock Management View -->
-                    <div class="bg-white p-6 rounded-3xl border border-royal-sand shadow-sm">
-                        <div class="flex justify-between items-center mb-4 border-b pb-2">
-                            <h3 class="text-lg font-bold text-royal-burgundy flex items-center gap-2">
-                                <i class="fas fa-warehouse text-royal-gold"></i>
-                                <span>إدارة المخزون والكميات</span>
+                    <div class="glass-panel p-6 rounded-3xl border border-gray-800 shadow-xl">
+                        <div class="flex justify-between items-center mb-4 border-b border-gray-800 pb-2">
+                            <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                                <i class="fas fa-warehouse text-tech-accent"></i>
+                                <span>إدارة مخزون الأجهزة</span>
                             </h3>
-                            <span id="totalStockBadge" class="text-xs font-bold bg-royal-cream text-royal-burgundy border border-royal-sand px-3 py-1 rounded-full">إجمالي القطع: 0</span>
+                            <span id="totalStockBadge" class="text-xs font-bold bg-tech-dark text-tech-accent border border-tech-accent/30 px-3 py-1 rounded-full">إجمالي القطع: 0</span>
                         </div>
 
-                        <div id="inventoryList" class="space-y-3 max-h-[360px] overflow-y-auto pr-1">
-                            <!-- Inventory Rendered Here dynamically -->
-                        </div>
+                        <div id="inventoryList" class="space-y-3 max-h-[360px] overflow-y-auto pr-1"></div>
                     </div>
 
                     <!-- Orders View -->
-                    <div class="bg-white p-6 rounded-3xl border border-royal-sand shadow-sm">
-                        <div class="flex justify-between items-center mb-4 border-b pb-2">
-                            <h3 class="text-lg font-bold text-royal-burgundy flex items-center gap-2">
-                                <i class="fas fa-truck text-royal-gold"></i>
+                    <div class="glass-panel p-6 rounded-3xl border border-gray-800 shadow-xl">
+                        <div class="flex justify-between items-center mb-4 border-b border-gray-800 pb-2">
+                            <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                                <i class="fas fa-truck text-tech-accent"></i>
                                 <span>جدول الطلبات الواردة</span>
                             </h3>
-                            <button onclick="clearOrdersLog()" class="text-xs text-red-600 hover:underline">مسح سجل الطلبات</button>
+                            <button onclick="clearOrdersLog()" class="text-xs text-red-400 hover:underline">مسح سجل الطلبات</button>
                         </div>
 
-                        <div id="ordersList" class="space-y-4 max-h-[400px] overflow-y-auto pr-1">
-                            <!-- Orders Rendered Here dynamically -->
-                        </div>
+                        <div id="ordersList" class="space-y-4 max-h-[400px] overflow-y-auto pr-1"></div>
                     </div>
 
                     <!-- Customers List View -->
-                    <div class="bg-white p-6 rounded-3xl border border-royal-sand shadow-sm">
-                        <h3 class="text-lg font-bold text-royal-burgundy mb-4 border-b pb-2 flex items-center gap-2">
-                            <i class="fas fa-user-friends text-royal-gold"></i>
-                            <span>قائمة مستخدمي Qotb Group المسجلين</span>
+                    <div class="glass-panel p-6 rounded-3xl border border-gray-800 shadow-xl">
+                        <h3 class="text-lg font-bold text-white mb-4 border-b border-gray-800 pb-2 flex items-center gap-2">
+                            <i class="fas fa-user-friends text-tech-accent"></i>
+                            <span>عملاء Top Line Store المسجلين</span>
                         </h3>
-                        <div id="usersList" class="space-y-2 max-h-[250px] overflow-y-auto">
-                            <!-- Users Rendered Here dynamically -->
-                        </div>
+                        <div id="usersList" class="space-y-2 max-h-[250px] overflow-y-auto"></div>
                     </div>
                 </div>
             </div>
@@ -436,202 +482,206 @@
     </main>
 
     <!-- Slide-over Cart Drawer -->
-    <div id="cartOverlay" onclick="toggleCartDrawer()" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 transition-opacity opacity-0 pointer-events-none"></div>
-    <aside id="cartDrawer" class="fixed top-0 left-0 h-full w-full sm:w-96 bg-white z-50 shadow-2xl transition-transform transform -translate-x-full duration-300 flex flex-col">
+    <div id="cartOverlay" onclick="toggleCartDrawer()" class="fixed inset-0 bg-black/70 backdrop-blur-md z-50 transition-opacity opacity-0 pointer-events-none"></div>
+    <aside id="cartDrawer" class="fixed top-0 left-0 h-full w-full sm:w-96 bg-tech-card z-50 shadow-2xl transition-transform transform -translate-x-full duration-300 flex flex-col border-r border-gray-800">
         <!-- Cart Header -->
-        <div class="p-5 border-b border-royal-sand/60 flex items-center justify-between bg-royal-cream">
+        <div class="p-5 border-b border-gray-800 flex items-center justify-between bg-tech-dark">
             <div class="flex items-center space-x-3 space-x-reverse">
-                <i class="fas fa-shopping-bag text-royal-burgundy text-xl"></i>
-                <h3 class="font-bold text-lg text-royal-burgundy">حقيبة تسوق قطب جروب</h3>
+                <i class="fas fa-shopping-bag text-tech-accent text-xl"></i>
+                <h3 class="font-bold text-lg text-white">سلة مشتريات Top Line</h3>
             </div>
-            <button onclick="toggleCartDrawer()" class="w-8 h-8 rounded-full bg-gray-200 hover:bg-gray-300 flex items-center justify-center text-gray-700 transition">
+            <button onclick="toggleCartDrawer()" class="w-8 h-8 rounded-full bg-gray-800 hover:bg-gray-700 flex items-center justify-center text-gray-300 transition">
                 <i class="fas fa-times"></i>
             </button>
         </div>
 
         <!-- Cart Items Scroll Area -->
-        <div id="cartItemsContainer" class="flex-grow overflow-y-auto p-4 space-y-4">
-            <!-- Rendered by JS -->
-        </div>
+        <div id="cartItemsContainer" class="flex-grow overflow-y-auto p-4 space-y-4"></div>
 
         <!-- Cart Footer -->
-        <div class="p-5 border-t border-royal-sand bg-royal-cream space-y-4">
+        <div class="p-5 border-t border-gray-800 bg-tech-dark space-y-4">
             <div class="space-y-2">
-                <div class="flex justify-between text-sm text-gray-600">
+                <div class="flex justify-between text-xs text-gray-400">
                     <span>المجموع الفرعي</span>
-                    <span id="cartSubtotal" class="font-bold">0 ج.م</span>
+                    <span id="cartSubtotal" class="font-bold text-white">0 ج.م</span>
                 </div>
-                <div class="flex justify-between text-sm text-gray-600">
-                    <span>الشحن</span>
-                    <span class="text-royal-burgundy font-bold text-xs">السعر يتحدد بعد معرفه العنوان</span>
+                <div class="flex justify-between text-xs text-gray-400">
+                    <span>الشحن والتسليم</span>
+                    <span class="text-tech-accent font-bold">حسب العنوان والمنطقة</span>
                 </div>
-                <div class="flex justify-between text-base font-black text-royal-burgundy border-t border-royal-sand/80 pt-2">
+                <div class="flex justify-between text-base font-black text-white border-t border-gray-800 pt-2">
                     <span>الإجمالي الكلي</span>
-                    <span id="cartTotal" class="text-royal-burgundy text-xl">0 ج.م</span>
+                    <span id="cartTotal" class="text-tech-accent text-xl">0 ج.م</span>
                 </div>
             </div>
 
-            <button onclick="handleCheckoutClick()" id="checkoutBtn" disabled class="w-full badge-gold disabled:opacity-50 text-white font-bold py-3.5 rounded-xl shadow-md transition text-center block">
+            <button onclick="handleCheckoutClick()" id="checkoutBtn" disabled class="w-full bg-gradient-to-r from-tech-blue to-tech-accent disabled:opacity-40 text-tech-dark font-black py-3.5 rounded-xl shadow-lg transition text-center block">
                 متابعة الشراء وإتمام الطلب
             </button>
         </div>
     </aside>
 
     <!-- Authentication Modal (Login / Register) -->
-    <div id="authModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 opacity-0 pointer-events-none transition-opacity duration-300">
-        <div class="bg-white w-full max-w-md rounded-3xl overflow-hidden shadow-2xl relative p-6 sm:p-8 transform scale-95 transition-transform duration-300" id="authModalBox">
-            <button onclick="closeAuthModal()" class="absolute top-4 left-4 w-8 h-8 bg-gray-100 hover:bg-gray-200 rounded-full flex items-center justify-center text-gray-700">
+    <div id="authModal" class="fixed inset-0 bg-black/70 backdrop-blur-md z-50 flex items-center justify-center p-4 opacity-0 pointer-events-none transition-opacity duration-300">
+        <div class="glass-panel w-full max-w-md rounded-3xl overflow-hidden shadow-2xl relative p-6 sm:p-8 transform scale-95 transition-transform duration-300 border border-gray-700" id="authModalBox">
+            <button onclick="closeAuthModal()" class="absolute top-4 left-4 w-8 h-8 bg-gray-800 hover:bg-gray-700 rounded-full flex items-center justify-center text-gray-300">
                 <i class="fas fa-times"></i>
             </button>
 
             <!-- Login Form -->
             <div id="loginFormContainer">
                 <div class="text-center mb-6">
-                    <div class="w-12 h-12 rounded-full bg-burgundy-gradient text-royal-gold text-xl font-black mx-auto flex items-center justify-center mb-2 border border-royal-gold">QG</div>
-                    <h3 class="text-2xl font-black text-royal-burgundy">تسجيل الدخول</h3>
-                    <p class="text-xs text-gray-500 mt-1">مرحباً بك مجدداً في قطب جروب للشيلان</p>
+                    <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-tech-blue to-tech-accent text-tech-dark text-xl font-black mx-auto flex items-center justify-center mb-2 shadow-lg">
+                        <i class="fab fa-apple"></i>
+                    </div>
+                    <h3 class="text-2xl font-black text-white">تسجيل الدخول</h3>
+                    <p class="text-xs text-gray-400 mt-1">مرحباً بك مجدداً في Top Line Store</p>
                 </div>
 
                 <form onsubmit="handleLogin(event)" class="space-y-4">
                     <div>
-                        <label class="block text-xs font-bold text-gray-700 mb-1">البريد الإلكتروني</label>
-                        <input type="email" id="loginEmail" required placeholder="name@example.com" class="w-full bg-royal-cream border border-royal-sand rounded-xl p-3 text-sm focus:outline-none focus:border-royal-gold">
+                        <label class="block text-xs font-bold text-gray-300 mb-1">البريد الإلكتروني</label>
+                        <input type="email" id="loginEmail" required placeholder="name@example.com" class="w-full bg-tech-dark border border-gray-700 rounded-xl p-3 text-xs text-white focus:outline-none focus:border-tech-accent">
                     </div>
                     <div>
-                        <label class="block text-xs font-bold text-gray-700 mb-1">كلمة السر</label>
-                        <input type="password" id="loginPassword" required placeholder="••••••••" class="w-full bg-royal-cream border border-royal-sand rounded-xl p-3 text-sm focus:outline-none focus:border-royal-gold">
+                        <label class="block text-xs font-bold text-gray-300 mb-1">كلمة السر</label>
+                        <input type="password" id="loginPassword" required placeholder="••••••••" class="w-full bg-tech-dark border border-gray-700 rounded-xl p-3 text-xs text-white focus:outline-none focus:border-tech-accent">
                     </div>
 
-                    <button type="submit" class="w-full badge-gold text-white font-bold py-3.5 rounded-xl shadow-lg transition">
+                    <button type="submit" class="w-full bg-gradient-to-r from-tech-blue to-tech-accent text-tech-dark font-black py-3.5 rounded-xl shadow-lg transition">
                         تسجيل الدخول
                     </button>
                 </form>
 
-                <div class="mt-4 text-center text-xs text-gray-500">
+                <div class="mt-4 text-center text-xs text-gray-400">
                     ليس لديك حساب؟ 
-                    <button onclick="toggleAuthForms('register')" class="text-royal-burgundy font-bold underline mr-1">إنشاء حساب جديد</button>
+                    <button onclick="toggleAuthForms('register')" class="text-tech-accent font-bold underline mr-1">إنشاء حساب جديد</button>
                 </div>
             </div>
 
-            <!-- Register Form (NO ROLE SELECTION) -->
+            <!-- Register Form -->
             <div id="registerFormContainer" class="hidden">
                 <div class="text-center mb-6">
-                    <div class="w-12 h-12 rounded-full bg-burgundy-gradient text-royal-gold text-xl font-black mx-auto flex items-center justify-center mb-2 border border-royal-gold">QG</div>
-                    <h3 class="text-2xl font-black text-royal-burgundy">حساب جديد</h3>
-                    <p class="text-xs text-gray-500 mt-1">انضم لعملاء قطب جروب واستمتع بأفضل العروض</p>
+                    <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-tech-blue to-tech-accent text-tech-dark text-xl font-black mx-auto flex items-center justify-center mb-2 shadow-lg">
+                        <i class="fab fa-apple"></i>
+                    </div>
+                    <h3 class="text-2xl font-black text-white">حساب جديد</h3>
+                    <p class="text-xs text-gray-400 mt-1">انضم لعملاء Top Line Store واستمتع بأقوى العروض</p>
                 </div>
 
                 <form onsubmit="handleRegister(event)" class="space-y-3">
                     <div>
-                        <label class="block text-xs font-bold text-gray-700 mb-1">الاسم بالكامل</label>
-                        <input type="text" id="regName" required placeholder="مثال: أحمد قطب" class="w-full bg-royal-cream border border-royal-sand rounded-xl p-3 text-sm focus:outline-none focus:border-royal-gold">
+                        <label class="block text-xs font-bold text-gray-300 mb-1">الاسم بالكامل</label>
+                        <input type="text" id="regName" required placeholder="مثال: روبرت روماني" class="w-full bg-tech-dark border border-gray-700 rounded-xl p-3 text-xs text-white focus:outline-none focus:border-tech-accent">
                     </div>
                     <div>
-                        <label class="block text-xs font-bold text-gray-700 mb-1">البريد الإلكتروني</label>
-                        <input type="email" id="regEmail" required placeholder="name@example.com" class="w-full bg-royal-cream border border-royal-sand rounded-xl p-3 text-sm focus:outline-none focus:border-royal-gold">
+                        <label class="block text-xs font-bold text-gray-300 mb-1">البريد الإلكتروني</label>
+                        <input type="email" id="regEmail" required placeholder="name@example.com" class="w-full bg-tech-dark border border-gray-700 rounded-xl p-3 text-xs text-white focus:outline-none focus:border-tech-accent">
                     </div>
                     <div>
-                        <label class="block text-xs font-bold text-gray-700 mb-1">كلمة السر</label>
-                        <input type="password" id="regPassword" required placeholder="••••••••" class="w-full bg-royal-cream border border-royal-sand rounded-xl p-3 text-sm focus:outline-none focus:border-royal-gold">
+                        <label class="block text-xs font-bold text-gray-300 mb-1">كلمة السر</label>
+                        <input type="password" id="regPassword" required placeholder="••••••••" class="w-full bg-tech-dark border border-gray-700 rounded-xl p-3 text-xs text-white focus:outline-none focus:border-tech-accent">
                     </div>
 
-                    <button type="submit" class="w-full badge-gold text-white font-bold py-3.5 rounded-xl shadow-lg transition mt-2">
+                    <button type="submit" class="w-full bg-gradient-to-r from-tech-blue to-tech-accent text-tech-dark font-black py-3.5 rounded-xl shadow-lg transition mt-2">
                         إنشاء الحساب
                     </button>
                 </form>
 
-                <div class="mt-4 text-center text-xs text-gray-500">
+                <div class="mt-4 text-center text-xs text-gray-400">
                     لديك حساب بالفعل؟ 
-                    <button onclick="toggleAuthForms('login')" class="text-royal-burgundy font-bold underline mr-1">تسجيل الدخول</button>
+                    <button onclick="toggleAuthForms('login')" class="text-tech-accent font-bold underline mr-1">تسجيل الدخول</button>
                 </div>
             </div>
         </div>
     </div>
 
     <!-- Checkout Modal -->
-    <div id="checkoutModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 opacity-0 pointer-events-none transition-opacity duration-300">
-        <div class="bg-white w-full max-w-xl rounded-3xl overflow-hidden shadow-2xl relative p-6 sm:p-8 max-h-[90vh] overflow-y-auto">
-            <button onclick="closeCheckoutModal()" class="absolute top-4 left-4 w-8 h-8 bg-gray-100 hover:bg-gray-200 rounded-full flex items-center justify-center text-gray-700">
+    <div id="checkoutModal" class="fixed inset-0 bg-black/70 backdrop-blur-md z-50 flex items-center justify-center p-4 opacity-0 pointer-events-none transition-opacity duration-300">
+        <div class="glass-panel w-full max-w-xl rounded-3xl overflow-hidden shadow-2xl relative p-6 sm:p-8 max-h-[90vh] overflow-y-auto border border-gray-700">
+            <button onclick="closeCheckoutModal()" class="absolute top-4 left-4 w-8 h-8 bg-gray-800 hover:bg-gray-700 rounded-full flex items-center justify-center text-gray-300">
                 <i class="fas fa-times"></i>
             </button>
 
             <div id="checkoutFormStep">
-                <h3 class="text-xl font-bold text-royal-burgundy mb-4 border-b pb-2 flex items-center gap-2">
-                    <i class="fas fa-shipping-fast text-royal-gold"></i>
-                    <span>تفاصيل الشحن والتوصيل</span>
+                <h3 class="text-xl font-bold text-white mb-4 border-b border-gray-800 pb-2 flex items-center gap-2">
+                    <i class="fas fa-shipping-fast text-tech-accent"></i>
+                    <span>تفاصيل بيانات التوصيل والتأكيد</span>
                 </h3>
 
                 <form onsubmit="processCheckout(event)" class="space-y-4">
                     <div class="grid grid-cols-2 gap-3">
                         <div>
-                            <label class="block text-xs font-bold text-gray-700 mb-1">اسم المستلم</label>
-                            <input type="text" id="shipName" required class="w-full bg-royal-cream border border-royal-sand rounded-xl p-2.5 text-sm">
+                            <label class="block text-xs font-bold text-gray-300 mb-1">اسم المستلم</label>
+                            <input type="text" id="shipName" required class="w-full bg-tech-dark border border-gray-700 rounded-xl p-2.5 text-xs text-white">
                         </div>
                         <div>
-                            <label class="block text-xs font-bold text-gray-700 mb-1">رقم الهاتف</label>
-                            <input type="tel" id="shipPhone" required placeholder="010xxxxxxx" class="w-full bg-royal-cream border border-royal-sand rounded-xl p-2.5 text-sm">
+                            <label class="block text-xs font-bold text-gray-300 mb-1">رقم الهاتف</label>
+                            <input type="tel" id="shipPhone" required placeholder="010xxxxxxx" class="w-full bg-tech-dark border border-gray-700 rounded-xl p-2.5 text-xs text-white">
                         </div>
                     </div>
                     <div>
-                        <label class="block text-xs font-bold text-gray-700 mb-1">المحافظة والعنوان التفصيلي</label>
-                        <textarea id="shipAddress" required rows="2" placeholder="اسم الشارع، رقم العمارة، الشقة..." class="w-full bg-royal-cream border border-royal-sand rounded-xl p-2.5 text-sm"></textarea>
+                        <label class="block text-xs font-bold text-gray-300 mb-1">المحافظة والعنوان التفصيلي</label>
+                        <textarea id="shipAddress" required rows="2" placeholder="الفيصل، الجيزة / اسم الشارع المبنى والتفاصيل..." class="w-full bg-tech-dark border border-gray-700 rounded-xl p-2.5 text-xs text-white"></textarea>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-300 mb-1">اسم السيلز الذي رشحك (Referred Sales - اختياري)</label>
+                        <input type="text" id="referredSales" placeholder="اكتب اسم مندوب المبيعات إن وُجد (اختياري)" class="w-full bg-tech-dark border border-gray-700 rounded-xl p-2.5 text-xs text-white focus:outline-none focus:border-tech-accent">
                     </div>
 
                     <div>
-                        <label class="block text-xs font-bold text-gray-700 mb-2">طريقة الدفع</label>
+                        <label class="block text-xs font-bold text-gray-300 mb-2">طريقة الدفع</label>
                         <div class="grid grid-cols-2 gap-3">
-                            <label class="border border-royal-sand p-3 rounded-xl flex items-center space-x-2 space-x-reverse cursor-pointer hover:bg-royal-cream">
-                                <input type="radio" name="paymentMethod" value="cod" checked class="accent-royal-burgundy">
-                                <span class="text-xs font-bold">الدفع عند الاستلام (COD)</span>
+                            <label class="border border-gray-700 p-3 rounded-xl flex items-center space-x-2 space-x-reverse cursor-pointer hover:bg-tech-dark">
+                                <input type="radio" name="paymentMethod" value="cod" checked class="accent-tech-accent">
+                                <span class="text-xs font-bold text-gray-200">الدفع عند الاستلام (COD)</span>
                             </label>
-                            <label class="border border-royal-sand p-3 rounded-xl flex items-center space-x-2 space-x-reverse cursor-pointer hover:bg-royal-cream">
-                                <input type="radio" name="paymentMethod" value="instapay" class="accent-royal-burgundy">
-                                <span class="text-xs font-bold">InstaPay / كارت</span>
+                            <label class="border border-gray-700 p-3 rounded-xl flex items-center space-x-2 space-x-reverse cursor-pointer hover:bg-tech-dark">
+                                <input type="radio" name="paymentMethod" value="instapay" class="accent-tech-accent">
+                                <span class="text-xs font-bold text-gray-200">InstaPay / كارت محفظة</span>
                             </label>
                         </div>
                     </div>
 
-                    <div class="bg-royal-cream p-4 rounded-xl space-y-1.5 border border-royal-sand/80">
-                        <div class="flex justify-between text-xs text-gray-600">
-                            <span>إجمالي المنتجات:</span>
-                            <span id="checkoutSubtotal">0 ج.م</span>
+                    <div class="bg-tech-dark p-4 rounded-xl space-y-1.5 border border-gray-800">
+                        <div class="flex justify-between text-xs text-gray-400">
+                            <span>إجمالي الأجهزة:</span>
+                            <span id="checkoutSubtotal" class="text-white">0 ج.م</span>
                         </div>
-                        <div class="flex justify-between text-xs text-gray-600">
-                            <span>تكلفة الشحن:</span>
-                            <span class="text-royal-burgundy font-bold text-xs">السعر يتحدد بعد معرفه العنوان</span>
+                        <div class="flex justify-between text-xs text-gray-400">
+                            <span>الشحن والتسليم:</span>
+                            <span class="text-tech-accent font-bold text-xs">حسب العنوان والمنطقة</span>
                         </div>
-                        <div class="flex justify-between text-sm font-black text-royal-burgundy border-t border-royal-sand pt-1.5">
-                            <span>المبلغ المطلوب إجمالاً:</span>
-                            <span id="checkoutFinalTotal" class="text-royal-burgundy text-base">0 ج.م</span>
+                        <div class="flex justify-between text-sm font-black text-white border-t border-gray-800 pt-1.5">
+                            <span>المبلغ الإجمالي المطلوب:</span>
+                            <span id="checkoutFinalTotal" class="text-tech-accent text-base">0 ج.م</span>
                         </div>
                     </div>
 
-                    <button type="submit" class="w-full badge-gold text-white font-bold py-3.5 rounded-xl shadow-lg transition">
-                        تأكيد الطلب الآن
+                    <button type="submit" class="w-full bg-gradient-to-r from-tech-blue to-tech-accent text-tech-dark font-black py-3.5 rounded-xl shadow-lg transition">
+                        تأكيد طلب الأجهزة الآن
                     </button>
                 </form>
             </div>
 
             <!-- Checkout Success / Receipt View -->
             <div id="checkoutReceiptStep" class="hidden text-center py-4 space-y-4">
-                <div class="w-16 h-16 bg-green-100 text-green-600 rounded-full flex items-center justify-center text-3xl mx-auto">
+                <div class="w-16 h-16 bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 rounded-full flex items-center justify-center text-3xl mx-auto">
                     <i class="fas fa-check"></i>
                 </div>
-                <h3 class="text-2xl font-black text-royal-burgundy">تم إرسال طلبك بنجاح!</h3>
-                <p class="text-xs text-gray-500">شكراً لتسوقك من Qotb Group. رقم الطلب الخاص بك:</p>
-                <div id="receiptOrderId" class="inline-block bg-royal-cream font-mono font-bold text-royal-burgundy px-4 py-1.5 rounded-lg border border-royal-sand">
+                <h3 class="text-2xl font-black text-white">تم إرسال طلبك بنجاح!</h3>
+                <p class="text-xs text-gray-400">شكراً لتسوقك من Top Line Store. رقم الطلب الخاص بك:</p>
+                <div id="receiptOrderId" class="inline-block bg-tech-dark font-mono font-bold text-tech-accent px-4 py-1.5 rounded-lg border border-gray-700">
                     #ORD-0000
                 </div>
 
-                <div class="text-right bg-royal-cream p-4 rounded-2xl border border-royal-sand text-xs space-y-2 max-h-48 overflow-y-auto" id="receiptSummary">
-                    <!-- Dynamic receipt details -->
-                </div>
+                <div class="text-right bg-tech-dark p-4 rounded-2xl border border-gray-800 text-xs space-y-2 max-h-48 overflow-y-auto" id="receiptSummary"></div>
 
                 <div class="grid grid-cols-2 gap-3">
-                    <button onclick="closeCheckoutModal(); switchTab('orders');" class="w-full badge-gold text-white font-bold py-3 rounded-xl shadow transition">
-                        متابعة حالة الطلب
+                    <button onclick="closeCheckoutModal(); switchTab('orders');" class="w-full bg-gradient-to-r from-tech-blue to-tech-accent text-tech-dark font-black py-3 rounded-xl shadow transition">
+                        متابعة حالة الشحن
                     </button>
-                    <button onclick="closeCheckoutModal()" class="w-full bg-royal-burgundy text-white font-bold py-3 rounded-xl hover:bg-royal-burgundyHover transition">
+                    <button onclick="closeCheckoutModal()" class="w-full glass-panel text-white font-bold py-3 rounded-xl hover:bg-white/10 transition border border-gray-700">
                         العودة للمتجر
                     </button>
                 </div>
@@ -640,147 +690,174 @@
     </div>
 
     <!-- Footer -->
-    <footer class="bg-royal-dark text-white border-t-4 border-royal-gold pt-12 pb-8">
+    <footer class="bg-tech-dark text-white border-t border-gray-800 pt-14 pb-8 relative z-10">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
                 <div class="space-y-3">
                     <div class="flex items-center space-x-3 space-x-reverse">
-                        <div class="w-10 h-10 rounded-full bg-royal-gold text-royal-dark flex items-center justify-center font-black text-xl">QG</div>
-                        <span class="text-xl font-black text-royal-gold tracking-wide">Qotb Group</span>
+                        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-tech-blue to-tech-accent text-tech-dark flex items-center justify-center font-black text-xl">
+                            <i class="fab fa-apple"></i>
+                        </div>
+                        <span class="text-xl font-black text-white tracking-wide">Top Line Store</span>
                     </div>
                     <p class="text-xs text-gray-400 leading-relaxed">
-                        الوجهة الأولى والأفخم للشيلان الرجالية والحريمية المصنوعة من أرقى ألياف الكشمير والصوف الطبيعي في الشرق الأوسط.
+                        الوجهة المتخصصة للأجهزة الذكية والأبل، الآيفون، لابتوبات الألعاب، والإكسسوارات الأصلية مع خدمة الضمان والشحن السريع.
                     </p>
                 </div>
 
                 <div>
-                    <h4 class="font-bold text-royal-gold mb-3 text-sm">روابط سريعة</h4>
-                    <ul class="space-y-2 text-xs text-gray-300">
-                        <li><a href="#" onclick="filterByCategory('حريمي', this)" class="hover:text-royal-gold transition">شيلان حريمي تطريز يدوي</a></li>
-                        <li><a href="#" onclick="filterByCategory('رجالي', this)" class="hover:text-royal-gold transition">شيلان رجالي جوخ وكشمير</a></li>
-                        <li><a href="#" onclick="filterByCategory('العروض', this)" class="hover:text-royal-gold transition">تخفيضات الموسم</a></li>
+                    <h4 class="font-bold text-tech-accent mb-3 text-xs tracking-wider">الأقسام السريعة</h4>
+                    <ul class="space-y-2 text-xs text-gray-400">
+                        <li><a href="#" onclick="filterByCategory('آيفون', this)" class="hover:text-tech-accent transition">أجهزة iPhone الأصلية</a></li>
+                        <li><a href="#" onclick="filterByCategory('أندرويد', this)" class="hover:text-tech-accent transition">هواتف أندرويد وأبل (سامسونج، شاومي، آيفون)</a></li>
+                        <li><a href="#" onclick="filterByCategory('لابتوب', this)" class="hover:text-tech-accent transition">لابتوبات أعمال وألعاب</a></li>
+                        <li><a href="#" onclick="filterByCategory('إكسسوارات', this)" class="hover:text-tech-accent transition">شواحن وسماعات أنكر وأبل</a></li>
                     </ul>
                 </div>
 
                 <div>
-                    <h4 class="font-bold text-royal-gold mb-3 text-sm">خدمة العملاء</h4>
-                    <ul class="space-y-2 text-xs text-gray-300">
-                        <li><i class="fas fa-truck text-royal-gold ml-1"></i> شحن سريع لكافة المحافظات</li>
-                        <li><i class="fas fa-undo text-royal-gold ml-1"></i> سياسة استبدال واسترجاع مرنة</li>
-                        <li><i class="fas fa-shield-alt text-royal-gold ml-1"></i> ضمان الجودة 100%</li>
+                    <h4 class="font-bold text-tech-accent mb-3 text-xs tracking-wider">خدمة العملاء والضمان</h4>
+                    <ul class="space-y-2 text-xs text-gray-400">
+                        <li><i class="fas fa-truck text-tech-accent ml-1"></i> شحن وتسليم لكافة المحافظات</li>
+                        <li><i class="fas fa-shield-alt text-tech-accent ml-1"></i> جميع المنتجات أصلية بضمان</li>
+                        <li><i class="fas fa-undo text-tech-accent ml-1"></i> استبدال فوري عند وجود عيوب صناعة</li>
                     </ul>
                 </div>
 
                 <div>
-                    <h4 class="font-bold text-royal-gold mb-3 text-sm">تواصل معنا</h4>
-                    <div class="space-y-2 text-xs text-gray-300">
-                        <p><i class="fas fa-phone text-royal-gold ml-2"></i> 01000000000</p>
-                        <p><i class="fas fa-envelope text-royal-gold ml-2"></i> info@qotb-group.com</p>
-                        <div class="flex space-x-3 space-x-reverse pt-2 text-base text-royal-gold">
-                            <a href="#" class="hover:text-white transition"><i class="fab fa-facebook"></i></a>
-                            <a href="#" class="hover:text-white transition"><i class="fab fa-instagram"></i></a>
-                            <a href="#" class="hover:text-white transition"><i class="fab fa-whatsapp"></i></a>
+                    <h4 class="font-bold text-tech-accent mb-3 text-xs tracking-wider">التواصل مع توب لاين</h4>
+                    <div class="space-y-2.5 text-xs text-gray-400">
+                        <p>
+                            <a href="https://wa.me/201097071434" target="_blank" rel="noopener noreferrer" class="inline-flex items-center hover:text-tech-accent transition font-bold text-gray-200">
+                                <i class="fab fa-whatsapp text-emerald-400 text-base ml-2"></i>
+                                <span dir="ltr">01097071434</span>
+                            </a>
+                        </p>
+                        <p><i class="fas fa-envelope text-tech-accent ml-2"></i> robertromany020@gmail.com</p>
+                        <div class="flex items-center space-x-3 space-x-reverse pt-2 text-lg">
+                            <a href="https://www.facebook.com/share/1ErPmoCoNw/?mibextid=wwXIfr" target="_blank" rel="noopener noreferrer" aria-label="فيسبوك توب لاين" class="w-9 h-9 rounded-xl glass-panel flex items-center justify-center text-[#1877F2] hover:bg-[#1877F2] hover:text-white transition border border-gray-700/70">
+                                <i class="fab fa-facebook-f"></i>
+                            </a>
+                            <a href="https://www.instagram.com/toplinestore5/" target="_blank" rel="noopener noreferrer" aria-label="انستجرام توب لاين" class="w-9 h-9 rounded-xl glass-panel flex items-center justify-center text-pink-400 hover:bg-gradient-to-tr hover:from-amber-500 hover:via-pink-500 hover:to-purple-600 hover:text-white transition border border-gray-700/70">
+                                <i class="fab fa-instagram"></i>
+                            </a>
+                            <a href="https://wa.me/201097071434" target="_blank" rel="noopener noreferrer" aria-label="واتساب توب لاين" class="w-9 h-9 rounded-xl glass-panel flex items-center justify-center text-emerald-400 hover:bg-emerald-500 hover:text-white transition border border-gray-700/70">
+                                <i class="fab fa-whatsapp"></i>
+                            </a>
                         </div>
                     </div>
                 </div>
             </div>
 
-            <div class="border-t border-gray-800 pt-6 text-center text-xs text-gray-500">
-                جميع الحقوق محفوظة © 2026 لـ <span class="text-royal-gold font-bold">Qotb Group (قطب جروب)</span>
+            <div class="border-t border-gray-800/80 pt-6 text-center text-xs text-gray-500">
+                جميع الحقوق محفوظة © 2026 لـ <span class="text-tech-accent font-bold">Top Line Store (TopLine Mobile)</span>
             </div>
         </div>
     </footer>
 
     <!-- Javascript Core Application State & Logic -->
     <script>
-        // Default Mock Initial Shawls Data
+        // Initial Top Line Store Catalog Products
         const INITIAL_PRODUCTS = [
             {
                 id: 'p1',
-                title: 'شال ميشلان رجالي مبطن فاخر',
-                category: 'رجالي',
-                material: 'صوف',
-                price: 1350,
-                oldPrice: 1650,
-                stock: 15,
+                title: 'iPhone 15 Pro Max - 256GB تيتانيوم طبيعي',
+                category: 'آيفون',
+                material: 'أبل Apple',
+                price: 54500,
+                oldPrice: 58000,
+                stock: 6,
                 rating: 4.9,
-                reviewsCount: 38,
-                image: 'https://eg.jumia.is/aC3Tm80oPcc1Womrb_Y9r6jJUks=/fit-in/500x500/filters:fill(white)/product/35/3781531/1.jpg?1785',
-                desc: 'شال ميشلان مبطن بتقسيمات حرارية مريحة تمنح دفئاً مثالياً وإطلالة شتوية عصرية.'
+                reviewsCount: 45,
+                image: 'https://media.miamicenters.com/uploads/2026/09/iPhone-18.webp?v=93c8ec600d19a5f01bd14a31e6bf56cd22df0f9b379d7818d846df0ef03becdb',
+                desc: 'شريحة A17 Pro الجبارة، هيكل تيتانيوم خفيف وقوي، كاميرا 48 ميجابكسل مع تقريب بصري 5x وضمان دولي ومحلي.'
             },
             {
                 id: 'p2',
-                title: 'شال ميشلان حريمي مبطن ناعم',
-                category: 'حريمي',
-                material: 'كشمير',
-                price: 1250,
-                oldPrice: 1500,
-                stock: 12,
+                title: 'iPhone 13 - 128GB أسود (Midnight)',
+                category: 'آيفون',
+                material: 'أبل Apple',
+                price: 28900,
+                oldPrice: 31000,
+                stock: 8,
                 rating: 4.8,
-                reviewsCount: 27,
-                image: 'https://eg.jumia.is/aC3Tm80oPcc1Womrb_Y9r6jJUks=/fit-in/500x500/filters:fill(white)/product/35/3781531/1.jpg?1785',
-                desc: 'شال ميشلان حريمي مبطن بخامة ناعمة وخفيفة على الكتفين مع دفء عالٍ.'
+                reviewsCount: 62,
+                image: 'https://store.storeimages.cdn-apple.com/4982/as-images.apple.com/is/iphone-13-finish-select-202207-6-1inch-midnight?wid=5120&hei=2880&fmt=p-jpg&qlt=80&.v=1656712888655',
+                desc: 'معالج A15 Bionic، شاشات Super Retina XDR بطارية ممتازة وأداء رائع للشراء الاقتصادي الذكي.'
             },
             {
                 id: 'p3',
-                title: 'شال كشمير ملكي تطريز ملوكي',
-                category: 'حريمي',
-                material: 'كشمير',
-                price: 1450,
-                oldPrice: 1800,
-                stock: 15,
+                title: 'Samsung Galaxy S24 Ultra - 512GB Titanium Gray',
+                category: 'أندرويد',
+                material: 'سامسونج Samsung',
+                price: 52000,
+                oldPrice: 56000,
+                stock: 4,
                 rating: 4.9,
-                reviewsCount: 38,
-                image: 'https://eg.jumia.is/aC3Tm80oPcc1Womrb_Y9r6jJUks=/fit-in/500x500/filters:fill(white)/product/35/3781531/1.jpg?1785',
-                desc: 'شال كشمير حريمي ناعم للغاية مع إطار تطريز ذهبي يدوي فاخر للمناسبات والإطلالات الملكية.'
+                reviewsCount: 29,
+                image: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSV-KX8yzkcX3CPqzM7_PW_1U8Bq0aNc0MiagEUq7DxDA&s=10',
+                desc: 'ميزات الذكاء الاصطناعي Galaxy AI، قلم S Pen مدمج، معالج Snapdragon 8 Gen 3 وقدرات تصوير خارقة.'
             },
             {
                 id: 'p4',
-                title: 'شال رجالي كشمير ترمبة أصلية',
-                category: 'رجالي',
-                material: 'كشمير',
-                price: 2100,
-                oldPrice: 2400,
-                stock: 10,
+                title: 'MacBook Air M2 - 8GB / 256GB SSD رمادي فلكي',
+                category: 'لابتوب',
+                material: 'أبل Apple',
+                price: 43500,
+                oldPrice: 47000,
+                stock: 5,
                 rating: 5.0,
-                reviewsCount: 42,
-                image: 'https://eg.jumia.is/aC3Tm80oPcc1Womrb_Y9r6jJUks=/fit-in/500x500/filters:fill(white)/product/35/3781531/1.jpg?1785',
-                desc: 'أفخر أنواع الكشمير الترمبة الأصلي للرجال، صناعة دقيقة وحواشي ناعمة.'
+                reviewsCount: 33,
+                image: 'https://store.storeimages.cdn-apple.com/4982/as-images.apple.com/is/macbook-air-spacegray-select-20220606?wid=904&hei=840&fmt=jpeg&qlt=90&.v=1653084303665',
+                desc: 'تصميم نحيف للغاية، شريحة M2 القوية، شاشة Liquid Retina بطارية تدوم حتى 18 ساعة بدون شحن.'
             },
             {
                 id: 'p5',
-                title: 'شال صوف حريمي عريض بشراشيب',
-                category: 'حريمي',
-                material: 'صوف',
+                title: 'شاحن أنكر Anker 20W Fast Charger أصلية للآيفون',
+                category: 'إكسسوارات',
+                material: 'أنكر Anker',
                 price: 750,
                 oldPrice: 950,
-                stock: 18,
-                rating: 4.6,
-                reviewsCount: 15,
-                image: 'https://eg.jumia.is/aC3Tm80oPcc1Womrb_Y9r6jJUks=/fit-in/500x500/filters:fill(white)/product/35/3781531/1.jpg?1785',
-                desc: 'شال صوف دافئ جداً بتصميم عريض وشراشيب عصرية تناسب مختلف الأذواق.'
+                stock: 25,
+                rating: 4.9,
+                reviewsCount: 88,
+                image: 'https://static.vecteezy.com/system/resources/thumbnails/056/654/427/small/mockup-showcases-collection-of-tech-gadgets-designed-in-isometric-view-featuring-stylish-headphones-sleek-power-bank-and-modern-smartphone-all-ready-for-branding-and-customization-photo.jpeg',
+                desc: 'رأس شاحن سريع PowerPort III Nano بقدرة 20 واط مخصص لجميع هواتف الآيفون والأجهزة الذكية مع ضمان الحماية.'
             },
             {
                 id: 'p6',
-                title: 'شال رجالي صوف فاخر',
-                category: 'رجالي',
-                material: 'صوف',
-                price: 890,
-                oldPrice: 0,
-                stock: 14,
-                rating: 4.8,
-                reviewsCount: 31,
-                image: 'https://eg.jumia.is/aC3Tm80oPcc1Womrb_Y9r6jJUks=/fit-in/500x500/filters:fill(white)/product/35/3781531/1.jpg?1785',
-                desc: 'شال رجالي صوف فاخر بملمس مريح وألوان متناسقة مع إطلالات الشتاء.'
+                title: 'Apple AirPods Pro 2nd Gen مع علبة شحن USB-C',
+                category: 'إكسسوارات',
+                material: 'أبل Apple',
+                price: 10900,
+                oldPrice: 12500,
+                stock: 10,
+                rating: 4.9,
+                reviewsCount: 51,
+                image: 'https://static.vecteezy.com/system/resources/thumbnails/056/654/427/small/mockup-showcases-collection-of-tech-gadgets-designed-in-isometric-view-featuring-stylish-headphones-sleek-power-bank-and-modern-smartphone-all-ready-for-branding-and-customization-photo.jpeg',
+                desc: 'عزل ضوضاء نشط مضاعف، صوت مكاني مخصص وتتبع للرأس، مقاومة للماء والغبار منفذ Type-C.'
+            },
+            {
+                id: 'p_offer_1',
+                title: 'عرض خاص من توب لاين - باقة أجهزة واكسسوارات أصلية',
+                category: 'العروض',
+                material: 'أبل Apple',
+                price: 19900,
+                oldPrice: 23500,
+                stock: 7,
+                rating: 5.0,
+                reviewsCount: 38,
+                image: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTLa1tot3Jy0th1flk7EEabgj0esgo-IJ1k4nVBWEWubQ&s=10',
+                desc: 'عرض مميز لفترة محدودة من Top Line Store يشمل خصماً فورياً وضماناً معتمداً.'
             }
         ];
 
-        // Hidden default Admin user for background initialization
+        // Admin credentials for Top Line Store
         const DEFAULT_ADMIN = {
             id: 'usr_admin',
-            name: 'أدمن قطب جروب',
-            email: 'admin@qotb.com',
-            password: 'admin123',
+            name: 'أدمن توب لاين',
+            email: 'RobertRomany@gmail.com',
+            password: 'Rr121131@#',
             role: 'admin'
         };
 
@@ -870,12 +947,12 @@
                     cloudProducts.push({
                         ...data,
                         id: data.id || doc.id,
-                        stock: typeof data.stock === 'number' && !Number.isNaN(data.stock) ? Math.max(0, data.stock) : 10
+                        stock: typeof data.stock === 'number' && !Number.isNaN(data.stock) ? Math.max(0, data.stock) : 5
                     });
                 });
                 if (cloudProducts.length > 0) {
                     state.products = cloudProducts;
-                    localStorage.setItem('qotb_products', JSON.stringify(state.products));
+                    localStorage.setItem('topline_products', JSON.stringify(state.products));
                     renderProducts();
                     renderAdminInventory();
                     updateDashboardStats();
@@ -889,7 +966,7 @@
                     cloudOrders.push({ ...data, id: data.id || doc.id });
                 });
                 state.orders = cloudOrders;
-                localStorage.setItem('qotb_orders', JSON.stringify(state.orders));
+                localStorage.setItem('topline_orders', JSON.stringify(state.orders));
                 renderAdminOrders();
                 renderCustomerOrders();
                 updateDashboardStats();
@@ -905,16 +982,24 @@
                 const cloudUsers = [];
                 snapshot.forEach(doc => {
                     const data = doc.data();
-                    cloudUsers.push({ ...data, id: data.id || doc.id });
+                    if (data.id === DEFAULT_ADMIN.id || data.role === 'admin') {
+                        cloudUsers.push({ ...data, ...DEFAULT_ADMIN, id: data.id || doc.id });
+                    } else {
+                        cloudUsers.push({ ...data, id: data.id || doc.id });
+                    }
                 });
+                if (!cloudUsers.some(u => u.id === DEFAULT_ADMIN.id)) {
+                    cloudUsers.unshift(DEFAULT_ADMIN);
+                    db.collection('users').doc(DEFAULT_ADMIN.id).set(DEFAULT_ADMIN).catch(err => console.error('Sync admin error:', err));
+                }
                 if (cloudUsers.length > 0) {
                     state.users = cloudUsers;
-                    localStorage.setItem('qotb_users', JSON.stringify(state.users));
+                    localStorage.setItem('topline_users', JSON.stringify(state.users));
                     if (state.currentUser) {
                         const updatedCurrent = state.users.find(u => u.id === state.currentUser.id || u.email === state.currentUser.email);
                         if (updatedCurrent) {
                             state.currentUser = updatedCurrent;
-                            localStorage.setItem('qotb_session', JSON.stringify(state.currentUser));
+                            localStorage.setItem('topline_session', JSON.stringify(state.currentUser));
                             renderAuthNav();
                         }
                     }
@@ -934,59 +1019,58 @@
             initFirebaseFirestore();
         });
 
-        // Helper function to derive unique cart storage key per user
         function getCartStorageKey() {
-            return state.currentUser ? `qotb_cart_${state.currentUser.id}` : 'qotb_cart_guest';
+            return state.currentUser ? `topline_cart_${state.currentUser.id}` : 'topline_cart_guest';
         }
 
-        // Helper function to load cart specific to current user session
         function loadCurrentUserCart() {
             const key = getCartStorageKey();
             const storedCart = localStorage.getItem(key);
             state.cart = storedCart ? JSON.parse(storedCart) : [];
         }
 
-        // LocalStorage Load/Save Functions
         function loadFromLocalStorage() {
-            localStorage.removeItem('qotb_cart');
+            localStorage.removeItem('topline_cart');
 
-            const storedProducts = localStorage.getItem('qotb_products');
+            const storedProducts = localStorage.getItem('topline_products');
             state.products = storedProducts ? JSON.parse(storedProducts) : INITIAL_PRODUCTS;
             state.products = state.products.map(p => ({
                 ...p,
-                stock: typeof p.stock === 'number' && !Number.isNaN(p.stock) ? Math.max(0, p.stock) : 10
+                stock: typeof p.stock === 'number' && !Number.isNaN(p.stock) ? Math.max(0, p.stock) : 5
             }));
-            if (!storedProducts) localStorage.setItem('qotb_products', JSON.stringify(state.products));
+            if (!storedProducts) localStorage.setItem('topline_products', JSON.stringify(state.products));
 
-            const storedUsers = localStorage.getItem('qotb_users');
+            const storedUsers = localStorage.getItem('topline_users');
             state.users = storedUsers ? JSON.parse(storedUsers) : [DEFAULT_ADMIN];
-            if (!state.users.some(u => u.email === DEFAULT_ADMIN.email)) {
+            const adminIdx = state.users.findIndex(u => u.id === DEFAULT_ADMIN.id || u.role === 'admin');
+            if (adminIdx > -1) {
+                state.users[adminIdx] = { ...state.users[adminIdx], ...DEFAULT_ADMIN };
+            } else {
                 state.users.push(DEFAULT_ADMIN);
-                localStorage.setItem('qotb_users', JSON.stringify(state.users));
             }
+            localStorage.setItem('topline_users', JSON.stringify(state.users));
 
-            const storedSession = localStorage.getItem('qotb_session');
+            const storedSession = localStorage.getItem('topline_session');
             state.currentUser = storedSession ? JSON.parse(storedSession) : null;
 
             loadCurrentUserCart();
 
-            const storedOrders = localStorage.getItem('qotb_orders');
+            const storedOrders = localStorage.getItem('topline_orders');
             state.orders = storedOrders ? JSON.parse(storedOrders) : [];
         }
 
         function saveStateToLocalStorage() {
-            localStorage.setItem('qotb_products', JSON.stringify(state.products));
-            localStorage.setItem('qotb_users', JSON.stringify(state.users));
+            localStorage.setItem('topline_products', JSON.stringify(state.products));
+            localStorage.setItem('topline_users', JSON.stringify(state.users));
             localStorage.setItem(getCartStorageKey(), JSON.stringify(state.cart));
-            localStorage.setItem('qotb_orders', JSON.stringify(state.orders));
+            localStorage.setItem('topline_orders', JSON.stringify(state.orders));
             if (state.currentUser) {
-                localStorage.setItem('qotb_session', JSON.stringify(state.currentUser));
+                localStorage.setItem('topline_session', JSON.stringify(state.currentUser));
             } else {
-                localStorage.removeItem('qotb_session');
+                localStorage.removeItem('topline_session');
             }
         }
 
-        // Render Authentication Navigation Buttons
         function renderAuthNav() {
             const container = document.getElementById('authNavContainer');
             const adminNavBtn = document.getElementById('adminNavBtn');
@@ -1008,7 +1092,6 @@
                 }
             }
 
-            // Handle Admin Nav Visibility (Protected: ONLY logged-in admin)
             if (state.currentUser && state.currentUser.role === 'admin') {
                 adminNavBtn.classList.remove('hidden');
                 adminNavBtn.classList.add('flex');
@@ -1017,7 +1100,6 @@
                 adminNavBtn.classList.add('hidden');
                 adminNavBtn.classList.remove('flex');
                 mobileAdminBtn.classList.add('hidden');
-                // If on admin tab but logged out/not admin, push to shop
                 if (!document.getElementById('adminTab').classList.contains('hidden')) {
                     switchTab('shop');
                 }
@@ -1026,29 +1108,28 @@
             if (state.currentUser) {
                 container.innerHTML = `
                     <div class="flex items-center space-x-2 space-x-reverse">
-                        <div class="w-9 h-9 rounded-full bg-royal-burgundy text-royal-gold flex items-center justify-center font-bold text-sm border border-royal-gold">
+                        <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-tech-blue to-tech-accent text-tech-dark flex items-center justify-center font-bold text-sm border border-tech-accent">
                             ${state.currentUser.name.charAt(0)}
                         </div>
                         <div class="hidden sm:block text-right">
-                            <p class="text-xs font-bold text-royal-burgundy leading-tight">${state.currentUser.name}</p>
-                            <span class="text-[10px] text-gray-500">${state.currentUser.role === 'admin' ? 'مسؤول (Admin)' : 'عميل'}</span>
+                            <p class="text-xs font-bold text-white leading-tight">${state.currentUser.name}</p>
+                            <span class="text-[10px] text-tech-accent">${state.currentUser.role === 'admin' ? 'مسؤول المتجر' : 'عميل'}</span>
                         </div>
-                        <button onclick="handleLogout()" title="تسجيل الخروج" class="p-2 text-gray-500 hover:text-red-600 transition">
+                        <button onclick="handleLogout()" title="تسجيل الخروج" class="p-2 text-gray-400 hover:text-red-400 transition">
                             <i class="fas fa-sign-out-alt"></i>
                         </button>
                     </div>
                 `;
             } else {
                 container.innerHTML = `
-                    <button onclick="openAuthModal('login')" class="bg-royal-burgundy hover:bg-royal-burgundyHover text-white text-xs font-bold py-2.5 px-4 rounded-xl shadow transition flex items-center gap-1.5">
-                        <i class="fas fa-user-circle text-royal-gold"></i>
+                    <button onclick="openAuthModal('login')" class="bg-gradient-to-r from-tech-blue to-tech-accent text-tech-dark text-xs font-black py-2.5 px-4 rounded-xl shadow-lg hover:opacity-90 transition flex items-center gap-1.5">
+                        <i class="fas fa-user-circle"></i>
                         <span>دخول / حساب</span>
                     </button>
                 `;
             }
         }
 
-        // Render Catalog Products
         function renderProducts() {
             const grid = document.getElementById('productsGrid');
             const emptyState = document.getElementById('emptyState');
@@ -1057,6 +1138,7 @@
                 const matchesCategory = 
                     state.activeCategory === 'all' ? true :
                     state.activeCategory === 'العروض' ? (p.oldPrice && p.oldPrice > p.price) :
+                    state.activeCategory === 'أندرويد' ? (p.category === 'أندرويد' || p.category === 'موبايلات') :
                     (p.category === state.activeCategory || p.material === state.activeCategory);
 
                 const matchesSearch = p.title.toLowerCase().includes(state.searchQuery.toLowerCase()) || 
@@ -1065,7 +1147,6 @@
                 return matchesCategory && matchesSearch;
             });
 
-            // Apply Sorting
             if (state.sortBy === 'price-low') filtered.sort((a,b) => a.price - b.price);
             if (state.sortBy === 'price-high') filtered.sort((a,b) => b.price - a.price);
             if (state.sortBy === 'rating') filtered.sort((a,b) => b.rating - a.rating);
@@ -1079,59 +1160,59 @@
             emptyState.classList.add('hidden');
             grid.innerHTML = filtered.map(product => {
                 const hasDiscount = product.oldPrice && product.oldPrice > product.price;
-                const discountPercent = hasDiscount ? Math.round(((product.oldPrice - product.price) / product.oldPrice) * 100) : 0;
+                const discountAmount = hasDiscount ? (product.oldPrice - product.price) : 0;
 
                 return `
-                    <div class="bg-white rounded-3xl border border-royal-sand/70 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col justify-between overflow-hidden group">
-                        <div class="relative overflow-hidden">
+                    <div class="glass-panel rounded-3xl border border-gray-800 shadow-xl hover:border-tech-accent/40 transition-all duration-300 flex flex-col justify-between overflow-hidden group card-3d">
+                        <div class="relative overflow-hidden bg-tech-dark/50">
                             <img src="${product.image}" alt="${product.title}" 
-                                class="w-full h-64 object-cover group-hover:scale-105 transition-transform duration-500"
-                                onerror="this.src='https://placehold.co/600x600/5B0E2D/D4AF37?text=Qotb+Group'">
+                                class="w-full h-56 object-contain p-4 group-hover:scale-110 transition-transform duration-500"
+                                onerror="this.src='https://placehold.co/600x600/161F33/00F0FF?text=Top+Line+Store'">
                             
-                            <span class="absolute top-3 right-3 bg-royal-dark/80 backdrop-blur-sm text-royal-gold text-xs font-bold px-3 py-1 rounded-full border border-royal-gold/30">
-                                ${product.category} | ${product.material}
+                            <span class="absolute top-3 right-3 bg-tech-dark/90 backdrop-blur-md text-tech-accent text-[11px] font-bold px-3 py-1 rounded-full border border-tech-accent/30">
+                                ${product.category}
                             </span>
 
                             ${hasDiscount ? `
-                                <span class="absolute top-3 left-3 bg-red-600 text-white text-xs font-black px-2.5 py-1 rounded-full shadow animate-pulse">
-                                    خصم ${discountPercent}%
+                                <span class="absolute top-3 left-3 bg-gradient-to-r from-red-600 to-pink-600 text-white text-[11px] font-black px-2.5 py-1 rounded-full shadow animate-pulse">
+                                    وفر ${discountAmount.toLocaleString()} ج.م
                                 </span>
                             ` : ''}
                         </div>
 
                         <div class="p-5 flex-grow flex flex-col justify-between space-y-4">
                             <div>
-                                <div class="flex items-center justify-between text-xs mb-1">
-                                    <div class="flex items-center space-x-1 space-x-reverse text-amber-500">
+                                <div class="flex items-center justify-between text-xs mb-1.5">
+                                    <div class="flex items-center space-x-1 space-x-reverse text-tech-gold">
                                         <i class="fas fa-star"></i>
-                                        <span class="font-bold text-gray-700">${product.rating}</span>
-                                        <span class="text-gray-400">(${product.reviewsCount})</span>
+                                        <span class="font-bold text-gray-200">${product.rating}</span>
+                                        <span class="text-gray-500 text-[10px]">(${product.reviewsCount})</span>
                                     </div>
-                                    <span class="font-bold ${product.stock > 0 ? (product.stock <= 3 ? 'text-amber-700' : 'text-emerald-700') : 'text-red-600'}">
-                                        ${product.stock <= 0 ? 'غير متوفر' : (product.stock <= 3 ? `متبقي ${product.stock} فقط` : 'متوفر')}
+                                    <span class="font-bold ${product.stock > 0 ? (product.stock <= 2 ? 'text-amber-400' : 'text-emerald-400') : 'text-red-400'}">
+                                        ${product.stock <= 0 ? 'نفذت الكمية' : (product.stock <= 2 ? `متبقي ${product.stock} فقط` : 'متوفر بالمخزون')}
                                     </span>
                                 </div>
-                                <h3 class="font-bold text-base text-royal-burgundy leading-snug group-hover:text-royal-gold transition-colors">
+                                <h3 class="font-bold text-sm text-white leading-snug group-hover:text-tech-accent transition-colors line-clamp-2">
                                     ${product.title}
                                 </h3>
-                                <p class="text-xs text-gray-500 line-clamp-2 mt-1 leading-relaxed">${product.desc}</p>
+                                <p class="text-xs text-gray-400 line-clamp-2 mt-1 leading-relaxed">${product.desc}</p>
                             </div>
 
-                            <div class="pt-3 border-t border-royal-sand/50 flex items-center justify-between">
+                            <div class="pt-3 border-t border-gray-800 flex items-center justify-between">
                                 <div>
-                                    <span class="text-xl font-black text-royal-burgundy">${product.price.toLocaleString()} ج.م</span>
-                                    ${hasDiscount ? `<span class="text-xs text-gray-400 line-through block">${product.oldPrice.toLocaleString()} ج.م</span>` : ''}
+                                    <span class="text-lg font-black text-tech-accent">${product.price.toLocaleString()} ج.م</span>
+                                    ${hasDiscount ? `<span class="text-xs text-gray-500 line-through block">${product.oldPrice.toLocaleString()} ج.م</span>` : ''}
                                 </div>
 
                                 ${product.stock > 0 ? `
                                     <button onclick="addToCart('${product.id}')" 
-                                        class="badge-gold hover:opacity-90 text-white p-3 rounded-2xl shadow transition transform active:scale-95 flex items-center gap-2 text-xs font-bold">
+                                        class="bg-gradient-to-r from-tech-blue to-tech-accent hover:opacity-95 text-tech-dark p-3 rounded-2xl shadow-lg transition transform active:scale-95 flex items-center gap-1.5 text-xs font-black">
                                         <i class="fas fa-cart-plus text-sm"></i>
-                                        <span>أضف للسلة</span>
+                                        <span>شراء</span>
                                     </button>
                                 ` : `
-                                    <span class="bg-red-100 text-red-700 px-3 py-2 rounded-2xl text-xs font-bold border border-red-200">
-                                        نفذت الكمية
+                                    <span class="bg-red-500/10 text-red-400 px-3 py-2 rounded-2xl text-xs font-bold border border-red-500/30">
+                                        غير متوفر
                                     </span>
                                 `}
                             </div>
@@ -1142,10 +1223,13 @@
         }
 
         const HERO_IMAGES = {
-            'حريمي': 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR_O30dnRa-ljByWTwGWJeCaVup61vnsq9KdLqj9Z7Wsw&s=10',
-            'رجالي': 'https://encrypted-tbn2.gstatic.com/shopping?q=tbn:ANd9GcTGkJmFcfvUXHYrM9vAIm-qtTcwDR-Q7Ex4KrhiCpRIhLX7E6Dvgm67oXM3vQp_bkDjc-TCWSl1BPAtP8zp8e3TFLyCrvekWj-yHB_vlitEaW5JUjwfv9op&usqp=CAc',
-            'العروض': 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSaksDY8487G7tjVyifWR2HRtux0_vI0-OYAD1rYMtt8w&s=10',
-            'default': 'https://eg.jumia.is/aC3Tm80oPcc1Womrb_Y9r6jJUks=/fit-in/500x500/filters:fill(white)/product/35/3781531/1.jpg?1785'
+            'all': 'https://media.miamicenters.com/uploads/2026/09/iPhone-18.webp?v=93c8ec600d19a5f01bd14a31e6bf56cd22df0f9b379d7818d846df0ef03becdb',
+            'آيفون': 'https://media.miamicenters.com/uploads/2026/09/iPhone-18.webp?v=93c8ec600d19a5f01bd14a31e6bf56cd22df0f9b379d7818d846df0ef03becdb',
+            'أندرويد': 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSV-KX8yzkcX3CPqzM7_PW_1U8Bq0aNc0MiagEUq7DxDA&s=10',
+            'لابتوب': 'https://store.storeimages.cdn-apple.com/4982/as-images.apple.com/is/macbook-air-spacegray-select-20220606?wid=904&hei=840&fmt=jpeg&qlt=90&.v=1653084303665',
+            'إكسسوارات': 'https://static.vecteezy.com/system/resources/thumbnails/056/654/427/small/mockup-showcases-collection-of-tech-gadgets-designed-in-isometric-view-featuring-stylish-headphones-sleek-power-bank-and-modern-smartphone-all-ready-for-branding-and-customization-photo.jpeg',
+            'العروض': 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTLa1tot3Jy0th1flk7EEabgj0esgo-IJ1k4nVBWEWubQ&s=10',
+            'default': 'https://media.miamicenters.com/uploads/2026/09/iPhone-18.webp?v=93c8ec600d19a5f01bd14a31e6bf56cd22df0f9b379d7818d846df0ef03becdb'
         };
 
         function updateHeroBannerForCategory(cat) {
@@ -1154,21 +1238,18 @@
             heroImg.src = HERO_IMAGES[cat] || HERO_IMAGES.default;
         }
 
-        // Filter and Search Handlers
         function filterByCategory(cat, triggerEl = null) {
             state.activeCategory = cat;
             updateHeroBannerForCategory(cat);
             const catButtons = document.querySelectorAll('.cat-btn');
             catButtons.forEach(btn => {
-                btn.classList.remove('active', 'bg-royal-burgundy', 'text-white');
-                btn.classList.add('bg-white', 'text-gray-700');
+                btn.classList.remove('active', 'bg-tech-blue', 'text-white');
+                btn.classList.add('glass-panel', 'text-gray-300');
                 const label = btn.textContent.trim();
-                const isMatch =
-                    (cat === 'all' && label === 'الكل') ||
-                    label.includes(cat);
+                const isMatch = (cat === 'all' && label.includes('الكل')) || label.includes(cat);
                 if (isMatch || (triggerEl && triggerEl.classList.contains('cat-btn') && btn === triggerEl)) {
-                    btn.classList.add('active', 'bg-royal-burgundy', 'text-white');
-                    btn.classList.remove('bg-white', 'text-gray-700');
+                    btn.classList.add('active', 'bg-tech-blue', 'text-white');
+                    btn.classList.remove('glass-panel', 'text-gray-300');
                 }
             });
             renderProducts();
@@ -1185,13 +1266,12 @@
             renderProducts();
         }
 
-        // Cart Actions & UI Update
         function addToCart(productId) {
             const product = state.products.find(p => p.id === productId);
             if (!product) return;
 
             if (product.stock <= 0) {
-                showToast("هذا المنتج غير متوفر حالياً في المخزون", "error");
+                showToast("هذا الجهاز غير متوفر حالياً بالمخزون", "error");
                 return;
             }
 
@@ -1199,7 +1279,7 @@
             const currentQtyInCart = existingIndex > -1 ? state.cart[existingIndex].qty : 0;
 
             if (currentQtyInCart + 1 > product.stock) {
-                showToast(`الحد الأقصى المتاح في المخزون هو ${product.stock} قطعة فقط`, "error");
+                showToast(`الكمية المتاحة بالمخزون لهذا الجهاز هي ${product.stock} فقط`, "error");
                 return;
             }
 
@@ -1211,7 +1291,7 @@
 
             saveStateToLocalStorage();
             updateCartUI();
-            showToast(`تمت إضافة "${product.title}" إلى حقيبة التسوق`);
+            showToast(`تمت إضافة "${product.title}" إلى السلة`);
         }
 
         function updateCartQty(productId, change) {
@@ -1220,7 +1300,7 @@
             if (itemIndex > -1) {
                 const nextQty = state.cart[itemIndex].qty + change;
                 if (change > 0 && product && nextQty > product.stock) {
-                    showToast(`الكمية المتاحة في المخزون ${product.stock} قطعة فقط`, "error");
+                    showToast(`المخزون المتاح ${product.stock} قطعة فقط`, "error");
                     return;
                 }
                 state.cart[itemIndex].qty = nextQty;
@@ -1236,7 +1316,7 @@
             state.cart = state.cart.filter(item => item.id !== productId);
             saveStateToLocalStorage();
             updateCartUI();
-            showToast("تم حذف المنتج من الحقيبة", "info");
+            showToast("تم إزالة المنتج من السلة", "info");
         }
 
         function updateCartUI() {
@@ -1256,29 +1336,29 @@
 
             if (state.cart.length === 0) {
                 container.innerHTML = `
-                    <div class="text-center py-12 text-gray-400">
-                        <i class="fas fa-shopping-bag text-5xl mb-3 text-royal-sand"></i>
-                        <p class="font-bold text-gray-600">حقيبة التسوق فارغة</p>
-                        <p class="text-xs">تصفح الشيلان وأضف منتجاتك المفضلة</p>
+                    <div class="text-center py-14 text-gray-500 space-y-2">
+                        <i class="fas fa-shopping-bag text-5xl mb-3 text-tech-accent/30"></i>
+                        <p class="font-bold text-gray-300">سلة المشتريات فارغة</p>
+                        <p class="text-xs">تصفح أجهزة Top Line وأضف مشترياتك</p>
                     </div>
                 `;
                 return;
             }
 
             container.innerHTML = state.cart.map(item => `
-                <div class="flex items-center space-x-3 space-x-reverse bg-royal-cream p-3 rounded-2xl border border-royal-sand/60">
-                    <img src="${item.image}" alt="${item.title}" class="w-16 h-16 object-cover rounded-xl border border-royal-sand">
+                <div class="flex items-center space-x-3 space-x-reverse bg-tech-dark/80 p-3 rounded-2xl border border-gray-800">
+                    <img src="${item.image}" alt="${item.title}" class="w-14 h-14 object-contain rounded-xl bg-tech-card p-1 border border-gray-700">
                     <div class="flex-grow">
-                        <h4 class="text-xs font-bold text-royal-burgundy line-clamp-1">${item.title}</h4>
-                        <p class="text-xs text-royal-gold font-bold mt-1">${(item.price * item.qty).toLocaleString()} ج.م</p>
+                        <h4 class="text-xs font-bold text-white line-clamp-1">${item.title}</h4>
+                        <p class="text-xs text-tech-accent font-bold mt-1">${(item.price * item.qty).toLocaleString()} ج.م</p>
                         
                         <div class="flex items-center space-x-2 space-x-reverse mt-2">
-                            <button onclick="updateCartQty('${item.id}', -1)" class="w-6 h-6 bg-white border rounded-md flex items-center justify-center text-xs text-gray-700 hover:bg-gray-100">-</button>
-                            <span class="text-xs font-bold px-1">${item.qty}</span>
-                            <button onclick="updateCartQty('${item.id}', 1)" class="w-6 h-6 bg-white border rounded-md flex items-center justify-center text-xs text-gray-700 hover:bg-gray-100">+</button>
+                            <button onclick="updateCartQty('${item.id}', -1)" class="w-6 h-6 bg-tech-card border border-gray-700 rounded flex items-center justify-center text-xs text-white hover:bg-gray-700">-</button>
+                            <span class="text-xs font-bold text-gray-200 px-1">${item.qty}</span>
+                            <button onclick="updateCartQty('${item.id}', 1)" class="w-6 h-6 bg-tech-card border border-gray-700 rounded flex items-center justify-center text-xs text-white hover:bg-gray-700">+</button>
                         </div>
                     </div>
-                    <button onclick="removeFromCart('${item.id}')" class="text-gray-400 hover:text-red-600 p-2">
+                    <button onclick="removeFromCart('${item.id}')" class="text-gray-500 hover:text-red-400 p-2">
                         <i class="fas fa-trash-alt text-sm"></i>
                     </button>
                 </div>
@@ -1299,7 +1379,6 @@
             }
         }
 
-        // Navigation Tabs Handling
         function switchTab(tabName) {
             const shopTab = document.getElementById('shopTab');
             const ordersTab = document.getElementById('ordersTab');
@@ -1311,7 +1390,7 @@
 
             if (tabName === 'admin') {
                 if (!state.currentUser || state.currentUser.role !== 'admin') {
-                    showToast("عفواً، هذه اللوحة مخصصة لإدارة المتجر فقط", "error");
+                    showToast("عفواً، هذه اللوحة مخصصة لمديري المتجر فقط", "error");
                     shopTab.classList.remove('hidden');
                     openAuthModal('login');
                     return;
@@ -1324,7 +1403,7 @@
                 window.scrollTo({ top: 0, behavior: 'smooth' });
             } else if (tabName === 'orders') {
                 if (!state.currentUser) {
-                    showToast("سجل الدخول أولاً لمتابعة حالة طلباتك", "info");
+                    showToast("سجل دخولك أولاً لمتابعة أجهزتك المطلوبة", "info");
                     shopTab.classList.remove('hidden');
                     openAuthModal('login');
                     return;
@@ -1342,7 +1421,6 @@
             menu.classList.toggle('hidden');
         }
 
-        // Auth Modal & Handlers (Login / Register without Role dropdown)
         function openAuthModal(mode = 'login') {
             const modal = document.getElementById('authModal');
             const modalBox = document.getElementById('authModalBox');
@@ -1378,9 +1456,9 @@
             const foundUser = state.users.find(u => u.email.toLowerCase() === email.toLowerCase() && u.password === pass);
 
             if (foundUser) {
-                localStorage.removeItem('qotb_cart_guest');
+                localStorage.removeItem('topline_cart_guest');
                 state.currentUser = foundUser;
-                localStorage.setItem('qotb_session', JSON.stringify(foundUser));
+                localStorage.setItem('topline_session', JSON.stringify(foundUser));
                 loadCurrentUserCart();
                 saveStateToLocalStorage();
                 renderAuthNav();
@@ -1406,7 +1484,6 @@
                 return;
             }
 
-            // Always create new accounts as Customer (NO ROLE SELECTION FOR USERS)
             const newUser = {
                 id: 'usr_' + Date.now(),
                 name,
@@ -1415,7 +1492,7 @@
                 role: 'customer'
             };
 
-            localStorage.removeItem('qotb_cart_guest');
+            localStorage.removeItem('topline_cart_guest');
             state.users.push(newUser);
             syncUserToCloud(newUser);
             state.currentUser = newUser;
@@ -1425,29 +1502,28 @@
             renderAuthNav();
             updateCartUI();
             closeAuthModal();
-            showToast("تم إنشاء حسابك بنجاح! أهلاً بك في Qotb Group");
+            showToast("تم إنشاء حسابك بنجاح في Top Line Store");
         }
 
         function handleLogout() {
             state.currentUser = null;
             state.cart = [];
-            localStorage.removeItem('qotb_session');
-            localStorage.removeItem('qotb_cart_guest');
+            localStorage.removeItem('topline_session');
+            localStorage.removeItem('topline_cart_guest');
             updateCartUI();
             renderAuthNav();
             switchTab('shop');
             showToast("تم تسجيل الخروج بنجاح", "info");
         }
 
-        // Checkout Modal & Processing
         function handleCheckoutClick() {
             if (state.cart.length === 0) {
-                showToast("حقيبة التسوق فارغة", "info");
+                showToast("سلة المشتريات فارغة", "info");
                 return;
             }
             if (!state.currentUser) {
                 toggleCartDrawer();
-                showToast("يجب تسجيل الدخول أو إنشاء حساب أولاً لإتمام الأوردر", "error");
+                showToast("سجّل دخولك أو أنشئ حساباً أولاً لإتمام طلبك", "error");
                 openAuthModal('login');
                 return;
             }
@@ -1457,7 +1533,7 @@
         function openCheckoutModal() {
             if (state.cart.length === 0) return;
             if (!state.currentUser) {
-                showToast("يجب تسجيل الدخول أو إنشاء حساب أولاً لإتمام الأوردر", "error");
+                showToast("سجّل دخولك أولاً لإتمام طلب الأجهزة", "error");
                 openAuthModal('login');
                 return;
             }
@@ -1487,16 +1563,17 @@
             e.preventDefault();
             if (!state.currentUser) {
                 closeCheckoutModal();
-                showToast("يجب تسجيل الدخول أولاً لإتمام الأوردر", "error");
+                showToast("سجّل دخولك أولاً لإتمام الطلب", "error");
                 openAuthModal('login');
                 return;
             }
             const name = document.getElementById('shipName').value;
             const phone = document.getElementById('shipPhone').value;
             const address = document.getElementById('shipAddress').value;
+            const referredSales = document.getElementById('referredSales') ? document.getElementById('referredSales').value.trim() : '';
             const method = document.querySelector('input[name="paymentMethod"]:checked').value;
 
-            const orderId = 'ORD-' + Math.floor(1000 + Math.random() * 9000);
+            const orderId = 'TL-' + Math.floor(1000 + Math.random() * 9000);
             const totalAmount = state.cart.reduce((sum, i) => sum + (i.price * i.qty), 0);
 
             const newOrder = {
@@ -1506,6 +1583,7 @@
                 customerName: name,
                 phone,
                 address,
+                referredSales: referredSales || '',
                 paymentMethod: method === 'cod' ? 'الدفع عند الاستلام' : 'InstaPay / كارت',
                 items: [...state.cart],
                 totalAmount,
@@ -1524,17 +1602,17 @@
             updateDashboardStats();
             updateCartUI();
 
-            // Render Receipt View
             document.getElementById('receiptOrderId').innerText = `#${orderId}`;
             document.getElementById('receiptSummary').innerHTML = `
-                <p class="font-bold border-b pb-1 text-royal-burgundy">تفاصيل الطلب:</p>
-                <p><strong>الاسم:</strong> ${name}</p>
-                <p><strong>العنوان:</strong> ${address} (${phone})</p>
+                <p class="font-bold border-b border-gray-800 pb-1 text-tech-accent">تفاصيل فاتورة الأجهزة:</p>
+                <p><strong>اسم المستلم:</strong> ${name}</p>
+                <p><strong>العنوان والهاتف:</strong> ${address} (${phone})</p>
+                ${referredSales ? `<p><strong>السيلز المرشِّح (Referred Sales):</strong> <span class="text-tech-accent font-bold">${referredSales}</span></p>` : ''}
                 <p><strong>طريقة الدفع:</strong> ${newOrder.paymentMethod}</p>
-                <div class="pt-2 border-t mt-2">
+                <div class="pt-2 border-t border-gray-800 mt-2 space-y-1">
                     ${newOrder.items.map(i => `<div class="flex justify-between"><span>${i.title} (${i.qty})</span><span>${(i.price * i.qty).toLocaleString()} ج.م</span></div>`).join('')}
                 </div>
-                <div class="flex justify-between font-black text-royal-burgundy pt-2 text-sm border-t">
+                <div class="flex justify-between font-black text-tech-accent pt-2 text-sm border-t border-gray-800">
                     <span>إجمالي الفاتورة:</span>
                     <span>${totalAmount.toLocaleString()} ج.م</span>
                 </div>
@@ -1544,17 +1622,38 @@
             document.getElementById('checkoutReceiptStep').classList.remove('hidden');
         }
 
-        // Protected Admin Functions
+        function toggleCustomBrandField() {
+            const selectEl = document.getElementById('newMaterial');
+            const containerEl = document.getElementById('customBrandContainer');
+            const inputEl = document.getElementById('newCustomBrand');
+            if (!selectEl || !containerEl) return;
+            if (selectEl.value === 'كتابة يدوية') {
+                containerEl.classList.remove('hidden');
+                if (inputEl) {
+                    inputEl.required = true;
+                    inputEl.focus();
+                }
+            } else {
+                containerEl.classList.add('hidden');
+                if (inputEl) {
+                    inputEl.required = false;
+                    inputEl.value = '';
+                }
+            }
+        }
+
         function handleAddNewProduct(e) {
             e.preventDefault();
             const title = document.getElementById('newTitle').value.trim();
             const category = document.getElementById('newCategory').value;
-            const material = document.getElementById('newMaterial').value;
+            const selectedMaterial = document.getElementById('newMaterial').value;
+            const customBrandVal = document.getElementById('newCustomBrand') ? document.getElementById('newCustomBrand').value.trim() : '';
+            const material = selectedMaterial === 'كتابة يدوية' ? (customBrandVal || 'أندرويد') : selectedMaterial;
             const price = parseFloat(document.getElementById('newPrice').value);
             const oldPrice = parseFloat(document.getElementById('newOldPrice').value) || 0;
             const stock = Math.max(0, parseInt(document.getElementById('newStock').value, 10) || 0);
-            const image = document.getElementById('newImageUrl').value.trim() || 'https://eg.jumia.is/aC3Tm80oPcc1Womrb_Y9r6jJUks=/fit-in/500x500/filters:fill(white)/product/35/3781531/1.jpg?1785';
-            const desc = document.getElementById('newDesc').value.trim() || 'شال فاخر ممتاز من تشكيلة قطب جروب الأخيرة.';
+            const image = document.getElementById('newImageUrl').value.trim() || 'https://store.storeimages.cdn-apple.com/4982/as-images.apple.com/is/iphone-15-pro-finish-select-202309-6-7inch-naturaltitanium?wid=5120&hei=2880&fmt=p-jpg&qlt=80&.v=1692845702708';
+            const desc = document.getElementById('newDesc').value.trim() || 'جهاز أصلية ومواصفات ممتازة من Top Line Store.';
 
             const newProd = {
                 id: 'p_' + Date.now(),
@@ -1576,12 +1675,12 @@
             renderProducts();
             renderAdminInventory();
             updateDashboardStats();
-            document.getElementById('addProductForm').reset();
-            showToast("تم نشر الشال الجديد في الكتالوج بنجاح!");
+            document.getElementById('addProductForm').reset(); toggleCustomBrandField();
+            showToast("تم نشر المنتج الجديد بالمتجر بنجاح!");
         }
 
         function deleteProduct(prodId) {
-            if (!confirm("هل أنت تأكد من رغبتك في حذف هذا المنتج من المتجر؟")) return;
+            if (!confirm("هل أنت متأكد من حذف هذا الجهاز من المتجر؟")) return;
             state.products = state.products.filter(p => p.id !== prodId);
             saveStateToLocalStorage();
             deleteProductFromCloud(prodId);
@@ -1595,10 +1694,8 @@
             const user = state.users.find(u => u.id === userId);
             if (!user) return;
 
-            // Toggle role
             user.role = user.role === 'admin' ? 'customer' : 'admin';
             
-            // If editing the current logged-in user, update current session as well
             if (state.currentUser && state.currentUser.id === userId) {
                 state.currentUser.role = user.role;
             }
@@ -1607,29 +1704,30 @@
             syncUserToCloud(user);
             renderAdminUsers();
             renderAuthNav();
-            showToast(`تم تغيير صلاحية ${user.name} إلى (${user.role === 'admin' ? 'مسؤول' : 'عميل عادي'}) بنجاح`);
+            showToast(`تم تعديل صلاحية ${user.name} إلى (${user.role === 'admin' ? 'مسؤول' : 'عميل'}) بنجاح`);
         }
 
         function renderAdminOrders() {
             const container = document.getElementById('ordersList');
             if (state.orders.length === 0) {
-                container.innerHTML = `<p class="text-center text-xs text-gray-400 py-6">لا توجد طلبات مسجلة حتى الآن</p>`;
+                container.innerHTML = `<p class="text-center text-xs text-gray-500 py-6">لا توجد طلبات أجهزة جديدة حتى الآن</p>`;
                 return;
             }
 
             container.innerHTML = state.orders.map(order => `
-                <div class="bg-royal-cream p-4 rounded-2xl border border-royal-sand space-y-2 text-xs">
+                <div class="glass-panel p-4 rounded-2xl border border-gray-800 space-y-2 text-xs">
                     <div class="flex justify-between items-center font-bold">
-                        <span class="text-royal-burgundy">طلب #${order.id} - ${order.customerName}</span>
-                        <span class="bg-amber-100 text-amber-800 px-2.5 py-0.5 rounded-full">${order.status}</span>
+                        <span class="text-tech-accent">طلب #${order.id} - ${order.customerName}</span>
+                        <span class="bg-tech-blue/20 text-tech-accent border border-tech-blue/40 px-2.5 py-0.5 rounded-full">${order.status}</span>
                     </div>
-                    <p class="text-gray-500">${order.date} | ${order.phone} | ${order.address}</p>
-                    <div class="bg-white p-2 rounded-lg border border-royal-sand/50">
-                        ${order.items.map(i => `<div class="flex justify-between"><span>${i.title} (x${i.qty})</span><span>${(i.price * i.qty).toLocaleString()} ج.م</span></div>`).join('')}
+                    <p class="text-gray-400">${order.date} | ${order.phone} | ${order.address}</p>
+                    ${order.referredSales ? `<p class="text-tech-accent font-bold">السيلز المرشِّح (Referred Sales): ${order.referredSales}</p>` : ''}
+                    <div class="bg-tech-dark p-2 rounded-lg border border-gray-800">
+                        ${order.items.map(i => `<div class="flex justify-between text-gray-300"><span>${i.title} (x${i.qty})</span><span>${(i.price * i.qty).toLocaleString()} ج.م</span></div>`).join('')}
                     </div>
                     <div class="flex justify-between items-center pt-1 font-bold">
-                        <span>إجمالي المبيعة: ${order.totalAmount.toLocaleString()} ج.م (${order.paymentMethod})</span>
-                        <select onchange="updateOrderStatus('${order.id}', this.value)" class="bg-white border rounded px-2 py-1 text-[11px]">
+                        <span class="text-white">الإجمالي: ${order.totalAmount.toLocaleString()} ج.م (${order.paymentMethod})</span>
+                        <select onchange="updateOrderStatus('${order.id}', this.value)" class="bg-tech-dark border border-gray-700 text-white rounded px-2 py-1 text-[11px]">
                             <option value="قيد التجهيز" ${order.status === 'قيد التجهيز' ? 'selected' : ''}>قيد التجهيز</option>
                             <option value="تم الشحن" ${order.status === 'تم الشحن' ? 'selected' : ''}>تم الشحن</option>
                             <option value="تم التوصيل" ${order.status === 'تم التوصيل' ? 'selected' : ''}>تم التوصيل</option>
@@ -1651,43 +1749,43 @@
             }
 
             if (state.products.length === 0) {
-                container.innerHTML = `<p class="text-center text-xs text-gray-400 py-6">لا توجد منتجات في المخزون حالياً</p>`;
+                container.innerHTML = `<p class="text-center text-xs text-gray-500 py-6">لا توجد أجهزة في المخزون حالياً</p>`;
                 return;
             }
 
             container.innerHTML = state.products.map(prod => {
-                const isLow = prod.stock > 0 && prod.stock <= 3;
+                const isLow = prod.stock > 0 && prod.stock <= 2;
                 const isOut = prod.stock <= 0;
                 return `
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 bg-royal-cream rounded-2xl border border-royal-sand text-xs">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 glass-panel rounded-2xl border border-gray-800 text-xs">
                         <div class="flex items-center space-x-3 space-x-reverse">
-                            <img src="${prod.image}" alt="${prod.title}" class="w-12 h-12 rounded-xl object-cover border border-royal-sand"
-                                onerror="this.src='https://placehold.co/100x100/5B0E2D/D4AF37?text=QG'">
+                            <img src="${prod.image}" alt="${prod.title}" class="w-12 h-12 rounded-xl object-contain bg-tech-dark p-1 border border-gray-700"
+                                onerror="this.src='https://placehold.co/100x100/161F33/00F0FF?text=Top+Line'">
                             <div>
-                                <p class="font-bold text-royal-burgundy text-sm">${prod.title}</p>
-                                <p class="text-gray-500 text-[11px]">${prod.category} | ${prod.material} | السعر: ${prod.price.toLocaleString()} ج.م</p>
+                                <p class="font-bold text-white text-sm">${prod.title}</p>
+                                <p class="text-gray-400 text-[11px]">${prod.category} | ${prod.material} | السعر: ${prod.price.toLocaleString()} ج.م</p>
                             </div>
                         </div>
 
                         <div class="flex items-center justify-between sm:justify-end gap-2">
                             <span class="px-2.5 py-1 rounded-lg font-bold text-[11px] ${
-                                isOut ? 'bg-red-100 text-red-700' : isLow ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'
+                                isOut ? 'bg-red-500/20 text-red-400 border border-red-500/30' : isLow ? 'bg-amber-500/20 text-amber-400 border border-amber-500/30' : 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'
                             }">
                                 ${isOut ? 'نفذ (0)' : `المتاح: ${prod.stock}`}
                             </span>
 
-                            <div class="flex items-center gap-1 bg-white border border-royal-sand rounded-xl p-1">
-                                <button onclick="adjustProductStock('${prod.id}', -1)" title="إنقاص قطعة" class="w-7 h-7 rounded-lg hover:bg-red-50 text-red-600 font-bold flex items-center justify-center transition">
+                            <div class="flex items-center gap-1 bg-tech-dark border border-gray-700 rounded-xl p-1">
+                                <button onclick="adjustProductStock('${prod.id}', -1)" title="إنقاص قطعة" class="w-7 h-7 rounded-lg hover:bg-red-500/20 text-red-400 font-bold flex items-center justify-center transition">
                                     <i class="fas fa-minus text-[10px]"></i>
                                 </button>
                                 <input type="number" min="0" value="${prod.stock}" onchange="setProductStockDirect('${prod.id}', this.value)"
-                                    class="w-14 text-center font-bold text-royal-burgundy bg-transparent text-xs" aria-label="كمية المخزون">
-                                <button onclick="adjustProductStock('${prod.id}', 1)" title="زيادة قطعة" class="w-7 h-7 rounded-lg hover:bg-emerald-50 text-emerald-700 font-bold flex items-center justify-center transition">
+                                    class="w-14 text-center font-bold text-tech-accent bg-transparent text-xs" aria-label="كمية المخزون">
+                                <button onclick="adjustProductStock('${prod.id}', 1)" title="زيادة قطعة" class="w-7 h-7 rounded-lg hover:bg-emerald-500/20 text-emerald-400 font-bold flex items-center justify-center transition">
                                     <i class="fas fa-plus text-[10px]"></i>
                                 </button>
                             </div>
 
-                            <button onclick="deleteProduct('${prod.id}')" title="حذف المنتج" class="p-2 text-gray-400 hover:text-red-600 transition">
+                            <button onclick="deleteProduct('${prod.id}')" title="حذف المنتج" class="p-2 text-gray-500 hover:text-red-400 transition">
                                 <i class="fas fa-trash-alt"></i>
                             </button>
                         </div>
@@ -1764,43 +1862,43 @@
                 return {
                     step: 0,
                     isCancelled: true,
-                    badgeClass: 'bg-red-100 text-red-800 border border-red-200',
-                    bannerClass: 'bg-red-50 border-red-200 text-red-900',
+                    badgeClass: 'bg-red-500/20 text-red-400 border border-red-500/30',
+                    bannerClass: 'bg-red-500/10 border-red-500/30 text-red-300',
                     icon: 'fa-ban',
                     headline: 'تم إلغاء الطلب',
-                    description: 'تم إلغاء هذا الطلب وتم إرجاع الكميات إلى المخزون.'
+                    description: 'تم إلغاء هذا الطلب وإرجاع الأجهزة إلى المخزون.'
                 };
             }
             if (status === 'تم الشحن') {
                 return {
                     step: 2,
                     isCancelled: false,
-                    badgeClass: 'bg-blue-100 text-blue-800 border border-blue-200',
-                    bannerClass: 'bg-blue-50 border-blue-200 text-blue-900',
+                    badgeClass: 'bg-tech-blue/20 text-tech-accent border border-tech-blue/40',
+                    bannerClass: 'bg-tech-blue/10 border-tech-blue/30 text-tech-accent',
                     icon: 'fa-truck-fast',
-                    headline: 'طلبك الآن في فترة الشحن',
-                    description: 'تم شحن طلبك وهو في طريقه إليك حالياً (لا يمكن إلغاء الطلب بعد مرحلة الشحن).'
+                    headline: 'طلبك في مرحلة الشحن والتسليم',
+                    description: 'تم فحص أجهزتك وتغليفها وهي في طريقها إليك حالياً مع المندوب.'
                 };
             }
             if (status === 'تم التوصيل') {
                 return {
                     step: 3,
                     isCancelled: false,
-                    badgeClass: 'bg-emerald-100 text-emerald-800 border border-emerald-200',
-                    bannerClass: 'bg-emerald-50 border-emerald-200 text-emerald-900',
+                    badgeClass: 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30',
+                    bannerClass: 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300',
                     icon: 'fa-circle-check',
-                    headline: 'تم التوصيل والاستلام بنجاح',
-                    description: 'تم توصيل طلبك وقد تم الاستلام بنجاح. نتمنى لك تجربة رائعة مع قطب جروب!'
+                    headline: 'تم التسليم والاستلام بنجاح',
+                    description: 'تم استلام أجهزتك بنجاح. نتمنى لك تجربة ممتازة مع Top Line Store!'
                 };
             }
             return {
                 step: 1,
                 isCancelled: false,
-                badgeClass: 'bg-amber-100 text-amber-800 border border-amber-200',
-                bannerClass: 'bg-amber-50 border-amber-200 text-amber-900',
-                icon: 'fa-box',
-                headline: 'طلبك قيد التجهيز',
-                description: 'استلمنا طلبك وجارٍ تجهيز وتغليف الشيلان بعناية. يمكنك إلغاء الطلب طالما لم يتم شحنه بعد.'
+                badgeClass: 'bg-amber-500/20 text-amber-400 border border-amber-500/30',
+                bannerClass: 'bg-amber-500/10 border-amber-500/30 text-amber-300',
+                icon: 'fa-mobile font-bold',
+                headline: 'طلبك قيد التجهيز والفحص',
+                description: 'جاري فحص وتجهيز أجهزتك والتأكد من الضمان قبل الشحن.'
             };
         }
 
@@ -1822,7 +1920,7 @@
             if (!order) return;
 
             if (order.status === 'تم الشحن' || order.status === 'تم التوصيل') {
-                showToast("لا يمكن إلغاء الطلب بعد دخوله مرحلة الشحن أو التوصيل", "error");
+                showToast("لا يمكن إلغاء الطلب بعد دخوله مرحلة الشحن أو الاستلام", "error");
                 renderCustomerOrders();
                 return;
             }
@@ -1832,7 +1930,7 @@
                 return;
             }
 
-            if (!confirm(`هل أنت متأكد من إلغاء الطلب #${order.id}؟`)) return;
+            if (!confirm(`هل أنت متأكد من إلغاء طلب الأجهزة #${order.id}؟`)) return;
 
             order.status = 'ملغي';
             restoreOrderItemsToStock(order);
@@ -1844,7 +1942,7 @@
             renderAdminOrders();
             renderCustomerOrders();
             updateDashboardStats();
-            showToast(`تم إلغاء الطلب #${order.id} وإرجاع الكميات للمخزون`);
+            showToast(`تم إلغاء الطلب #${order.id} وإعادة الأجهزة للمخزون`);
         }
 
         function renderCustomerOrders() {
@@ -1853,9 +1951,9 @@
 
             if (!state.currentUser) {
                 container.innerHTML = `
-                    <div class="bg-white p-10 rounded-3xl border border-royal-sand text-center space-y-3">
-                        <p class="font-bold text-royal-burgundy">يرجى تسجيل الدخول لعرض طلباتك</p>
-                        <button onclick="openAuthModal('login')" class="badge-gold text-white text-xs font-bold px-6 py-2.5 rounded-xl">تسجيل الدخول</button>
+                    <div class="glass-panel p-10 rounded-3xl border border-gray-800 text-center space-y-3">
+                        <p class="font-bold text-white">يرجى تسجيل الدخول لعرض قائمة طلباتك</p>
+                        <button onclick="openAuthModal('login')" class="bg-gradient-to-r from-tech-blue to-tech-accent text-tech-dark text-xs font-black px-6 py-2.5 rounded-xl">تسجيل الدخول</button>
                     </div>
                 `;
                 return;
@@ -1869,11 +1967,11 @@
 
             if (myOrders.length === 0) {
                 container.innerHTML = `
-                    <div class="bg-white p-12 rounded-3xl border border-royal-sand text-center space-y-3">
-                        <i class="fas fa-shopping-bag text-5xl text-royal-sand"></i>
-                        <h3 class="text-lg font-bold text-royal-burgundy">لا توجد طلبات مسجلة على حسابك بعد</h3>
-                        <p class="text-xs text-gray-500">تصفح تشكيلة الشيلان الفاخرة وابدأ أول طلب لك الآن.</p>
-                        <button onclick="switchTab('shop')" class="badge-gold text-white text-xs font-bold px-6 py-2.5 rounded-xl">الذهاب للمتجر</button>
+                    <div class="glass-panel p-12 rounded-3xl border border-gray-800 text-center space-y-3">
+                        <i class="fas fa-shopping-bag text-5xl text-tech-accent/30"></i>
+                        <h3 class="text-lg font-bold text-white">لا توجد طلبات أجهزة مسجلة بحسابك بعد</h3>
+                        <p class="text-xs text-gray-400">تصفح تشكيلة الآيفون واللابتوبات وأكمل أول طلب لك.</p>
+                        <button onclick="switchTab('shop')" class="bg-gradient-to-r from-tech-blue to-tech-accent text-tech-dark text-xs font-black px-6 py-2.5 rounded-xl">تصفح المتجر</button>
                     </div>
                 `;
                 return;
@@ -1882,25 +1980,25 @@
             container.innerHTML = myOrders.map(order => {
                 const info = getOrderStageInfo(order.status);
                 return `
-                    <div class="bg-white p-6 rounded-3xl border border-royal-sand shadow-sm space-y-5">
-                        <div class="flex flex-wrap justify-between items-center gap-3 border-b border-royal-sand/60 pb-4">
+                    <div class="glass-panel p-6 rounded-3xl border border-gray-800 shadow-xl space-y-5">
+                        <div class="flex flex-wrap justify-between items-center gap-3 border-b border-gray-800 pb-4">
                             <div>
                                 <div class="flex items-center gap-2">
-                                    <span class="font-black text-royal-burgundy text-base">طلب #${order.id}</span>
+                                    <span class="font-black text-white text-base">طلب #${order.id}</span>
                                     <span class="px-3 py-1 rounded-full text-xs font-bold ${info.badgeClass}">${order.status}</span>
                                 </div>
-                                <p class="text-xs text-gray-500 mt-1">${order.date} | العنوان: ${order.address}</p>
+                                <p class="text-xs text-gray-400 mt-1">${order.date} | العنوان: ${order.address}</p>
+                                ${order.referredSales ? `<p class="text-xs text-tech-accent font-bold mt-1">السيلز المرشِّح (Referred Sales): ${order.referredSales}</p>` : ''}
                             </div>
                             <div class="text-left">
-                                <span class="text-xs text-gray-500 block">إجمالي الطلب</span>
-                                <span class="font-black text-lg text-royal-burgundy">${order.totalAmount.toLocaleString()} ج.م</span>
+                                <span class="text-xs text-gray-400 block">إجمالي المبلغ</span>
+                                <span class="font-black text-lg text-tech-accent">${order.totalAmount.toLocaleString()} ج.م</span>
                             </div>
                         </div>
 
-                        <!-- Clear Status Highlight Banner -->
                         <div class="p-4 rounded-2xl border flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${info.bannerClass}">
                             <div class="flex items-start sm:items-center gap-3">
-                                <div class="w-10 h-10 rounded-xl bg-white/80 flex items-center justify-center text-lg shrink-0">
+                                <div class="w-10 h-10 rounded-xl bg-tech-dark/80 flex items-center justify-center text-lg shrink-0 border border-gray-700">
                                     <i class="fas ${info.icon}"></i>
                                 </div>
                                 <div>
@@ -1914,37 +2012,35 @@
                                     <i class="fas fa-times-circle ml-1"></i> إلغاء الطلب
                                 </button>
                             ` : (order.status === 'تم الشحن' || order.status === 'تم التوصيل') ? `
-                                <span class="text-[11px] font-bold px-3 py-1.5 rounded-xl bg-white/80 border border-current/20 shrink-0">
-                                    الإلغاء غير متاح بعد الشحن
+                                <span class="text-[11px] font-bold px-3 py-1.5 rounded-xl bg-tech-dark/60 border border-gray-700 shrink-0">
+                                    غير قابل للإلغاء بعد الشحن
                                 </span>
                             ` : ''}
                         </div>
 
                         ${info.isCancelled ? `
-                            <div class="p-2.5 rounded-xl border border-red-200 bg-red-50 text-red-800 text-center text-xs font-bold">
+                            <div class="p-2.5 rounded-xl border border-red-500/30 bg-red-500/10 text-red-400 text-center text-xs font-bold">
                                 تم إلغاء هذا الطلب
                             </div>
                         ` : `
-                            <!-- 3-Step Timeline -->
                             <div class="grid grid-cols-3 gap-2 text-center text-xs pt-1">
-                                <div class="p-2.5 rounded-xl border ${info.step >= 1 ? 'bg-amber-50 border-amber-300 text-amber-900 font-bold' : 'bg-gray-50 border-gray-200 text-gray-400'}">
+                                <div class="p-2.5 rounded-xl border ${info.step >= 1 ? 'bg-amber-500/20 border-amber-500/40 text-amber-300 font-bold' : 'bg-tech-dark border-gray-800 text-gray-500'}">
                                     1. قيد التجهيز
                                 </div>
-                                <div class="p-2.5 rounded-xl border ${info.step >= 2 ? 'bg-blue-50 border-blue-300 text-blue-900 font-bold' : 'bg-gray-50 border-gray-200 text-gray-400'}">
-                                    2. في فترة الشحن
+                                <div class="p-2.5 rounded-xl border ${info.step >= 2 ? 'bg-tech-blue/20 border-tech-blue/40 text-tech-accent font-bold' : 'bg-tech-dark border-gray-800 text-gray-500'}">
+                                    2. في الشحن والتوصيل
                                 </div>
-                                <div class="p-2.5 rounded-xl border ${info.step >= 3 ? 'bg-emerald-50 border-emerald-300 text-emerald-900 font-bold' : 'bg-gray-50 border-gray-200 text-gray-400'}">
-                                    3. تم التوصيل والاستلام
+                                <div class="p-2.5 rounded-xl border ${info.step >= 3 ? 'bg-emerald-500/20 border-emerald-500/40 text-emerald-300 font-bold' : 'bg-tech-dark border-gray-800 text-gray-500'}">
+                                    3. تم الاستلام
                                 </div>
                             </div>
                         `}
 
-                        <!-- Ordered Items -->
-                        <div class="bg-royal-cream p-3.5 rounded-2xl border border-royal-sand/60 text-xs space-y-1.5">
-                            <p class="font-bold text-royal-burgundy mb-1">المنتجات المطلوبة:</p>
+                        <div class="bg-tech-dark p-3.5 rounded-2xl border border-gray-800 text-xs space-y-1.5">
+                            <p class="font-bold text-tech-accent mb-1">الأجهزة المطلوبة:</p>
                             ${(order.items || []).map(item => `
-                                <div class="flex justify-between items-center">
-                                    <span>${item.title} <strong class="text-royal-gold">(x${item.qty})</strong></span>
+                                <div class="flex justify-between items-center text-gray-300">
+                                    <span>${item.title} <strong class="text-tech-accent">(x${item.qty})</strong></span>
                                     <span class="font-bold">${((item.price || 0) * (item.qty || 1)).toLocaleString()} ج.م</span>
                                 </div>
                             `).join('')}
@@ -1960,22 +2056,22 @@
             saveStateToLocalStorage();
             renderAdminOrders();
             updateDashboardStats();
-            showToast("تم مسح الطلبات");
+            showToast("تم مسح سجل الطلبات");
         }
 
         function renderAdminUsers() {
             const container = document.getElementById('usersList');
             container.innerHTML = state.users.map(u => `
-                <div class="flex items-center justify-between p-3 bg-royal-cream rounded-xl border border-royal-sand text-xs">
+                <div class="flex items-center justify-between p-3 glass-panel rounded-xl border border-gray-800 text-xs">
                     <div>
-                        <p class="font-bold text-royal-burgundy">${u.name} ${state.currentUser && state.currentUser.id === u.id ? '<span class="text-royal-gold">(أنت)</span>' : ''}</p>
-                        <p class="text-gray-500 text-[11px]">${u.email}</p>
+                        <p class="font-bold text-white">${u.name} ${state.currentUser && state.currentUser.id === u.id ? '<span class="text-tech-accent">(أنت)</span>' : ''}</p>
+                        <p class="text-gray-400 text-[11px]">${u.email}</p>
                     </div>
                     <div class="flex items-center gap-2">
-                        <span class="px-2 py-0.5 rounded-md font-bold text-[10px] ${u.role === 'admin' ? 'bg-royal-burgundy text-white' : 'bg-gray-200 text-gray-700'}">
+                        <span class="px-2 py-0.5 rounded-md font-bold text-[10px] ${u.role === 'admin' ? 'bg-tech-blue text-white' : 'bg-gray-800 text-gray-400'}">
                             ${u.role === 'admin' ? 'مسؤول (Admin)' : 'عميل'}
                         </span>
-                        <button onclick="toggleUserRole('${u.id}')" class="px-2.5 py-1 bg-white hover:bg-royal-sand border border-royal-sand text-royal-burgundy rounded-lg font-bold text-[11px] transition">
+                        <button onclick="toggleUserRole('${u.id}')" class="px-2.5 py-1 bg-tech-dark hover:bg-gray-800 border border-gray-700 text-tech-accent rounded-lg font-bold text-[11px] transition">
                             ${u.role === 'admin' ? 'تحويل لعميل' : 'ترقية لأدمن'}
                         </button>
                     </div>
@@ -1991,7 +2087,6 @@
             document.getElementById('statTotalUsers').innerText = state.users.length;
         }
 
-        // Toast Helper Notification
         function showToast(msg, type = "success") {
             const toast = document.getElementById('toast');
             const toastMsg = document.getElementById('toastMsg');
@@ -2003,7 +2098,7 @@
             } else if (type === "info") {
                 toastIcon.className = "fas fa-info-circle text-blue-400 text-xl";
             } else {
-                toastIcon.className = "fas fa-check-circle text-royal-gold text-xl";
+                toastIcon.className = "fas fa-check-circle text-tech-accent text-xl";
             }
 
             toast.classList.remove('opacity-0', 'translate-y-10', 'pointer-events-none');
