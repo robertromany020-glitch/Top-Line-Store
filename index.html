@@ -1,3 +1,845 @@
+ Gemini
+محادثة جديدة
+المكتبة
+الصور
+مجدوَل
+الطلاب
+المزيد
+دفتر ملاحظات جديد
+تفعيل التحقق بالهاتف
+تعديل واجهة الموقع
+متجر الشيلان الإلكتروني
+قمت بتصميم وتطوير متجر **Top Line Store** بالكامل باللون الفاتح والهادئ (Soft Light 3D Glass)
+الاتحادات الطلابية والطالب العالمي
+ضبط تردد نايلسات
+بدائل بيكو 2 الآيفون
+حل مشكلة الاتصال
+إعداد جهاز سامسونج
+حزمة ألعاب يونتي
+تصميم لعبة غابة
+زيادة أسعار البنزين
+حل أسئلة معالج 8086
+Unity Script Error Fix
+العثور على Layer
+حل مشكلة الأداة
+الدخول لوضع DFU
+استبدال بطارية السكوتر
+رسائل تسويقية للويب سايت
+حل مشكلة البرنامج
+كود AVR وFreeRTOS
+تعديل الصورة الشخصية
+حل مسائل 8086
+تعديل خلفية الصورة
+محادثة مع Gemini
+
+خليه يخش بكود انا فعلت من الفاير سبيس مش كود تجريبي ولا ثابت و هو مره واحده ساعت الانشاء لكن المدير الادمن يطلب منه كل مره يجي يخش فيها من جهاز غريب و يطلب برضو كود ساعت نسيان الباسورد وشيل ايميل المدير و حط رقم مكانه 01097071434
+Python
+
+with open("topline_store_fixed.html", "r", encoding="utf-8") as f:
+    html = f.read()
+
+print("Length:", len(html))
+print("Has RobertRomany@gmail.com:", "RobertRomany@gmail.com" in html)
+print("Has robertromany020@gmail.com:", "robertromany020@gmail.com" in html)
+print("Has 01097071434:", "01097071434" in html)
+print("Has firebase-auth:", "firebase-auth" in html)
+
+ناتج الرمز
+
+Length: 147056
+Has RobertRomany@gmail.com: True
+Has robertromany020@gmail.com: True
+Has 01097071434: True
+Has firebase-auth: False
+
+Python
+
+with open("topline_store_fixed.html", "r", encoding="utf-8") as f:
+    html = f.read()
+
+# 1. Replace admin email in DEFAULT_ADMIN and footer with 01097071434
+html = html.replace("email: 'RobertRomany@gmail.com',", "phone: '01097071434',\n            phoneVerified: true,")
+html = html.replace(
+    '<p><i class="fas fa-envelope text-tech-accent ml-2"></i> robertromany020@gmail.com</p>',
+    '<p><i class="fas fa-phone-alt text-tech-accent ml-2"></i> <span dir="ltr">01097071434</span></p>'
+)
+
+# 2. Add Firebase Auth Compat SDK right after firebase-firestore-compat.js
+firestore_sdk = '<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>'
+auth_sdk = (
+    '<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>\n'
+    '    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>'
+)
+assert firestore_sdk in html
+html = html.replace(firestore_sdk, auth_sdk, 1)
+
+# 3. Add reCAPTCHA container in registerFormContainer and forgot password modal
+reg_form_end = """                    <button id="registerSubmitBtn" type="submit" class="w-full bg-gradient-to-r from-tech-blue to-tech-accent text-tech-dark font-black py-3.5 rounded-xl shadow-lg transition mt-2">
+                        إنشاء الحساب
+                    </button>
+                </form>"""
+
+reg_form_with_otp = """                    <div id="regRecaptchaContainer" class="flex justify-center pt-1"></div>
+                    <button id="registerSubmitBtn" type="submit" class="w-full bg-gradient-to-r from-tech-blue to-tech-accent text-tech-dark font-black py-3.5 rounded-xl shadow-lg transition mt-2">
+                        إرسال كود التحقق وإنشاء الحساب
+                    </button>
+                </form>
+
+                <!-- OTP Verification Form for Registration -->
+                <form id="registerOtpForm" onsubmit="handleVerifyRegisterOtp(event)" class="hidden space-y-3">
+                    <div class="p-3 rounded-xl bg-tech-dark/90 border border-tech-accent/30 text-xs text-gray-300 space-y-1">
+                        <p class="font-bold text-tech-accent">تم إرسال كود التحقق عبر Firebase إلى:</p>
+                        <p id="regOtpTargetPhone" dir="ltr" class="font-mono text-white text-left"></p>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-300 mb-1">كود التحقق (OTP)</label>
+                        <input type="text" id="regOtpCode" required maxlength="6" inputmode="numeric" dir="ltr" placeholder="123456" class="w-full bg-tech-dark border border-gray-700 rounded-xl p-3 text-sm font-mono tracking-widest text-center text-white focus:outline-none focus:border-tech-accent">
+                    </div>
+                    <button id="regVerifyOtpBtn" type="submit" class="w-full bg-gradient-to-r from-tech-blue to-tech-accent text-tech-dark font-black py-3.5 rounded-xl shadow-lg transition">
+                        تأكيد الكود وإتمام إنشاء الحساب
+                    </button>
+                    <div class="flex items-center justify-between text-xs pt-1">
+                        <button type="button" onclick="resetRegistrationOtpStep()" class="text-gray-400 hover:text-white underline">تعديل البيانات</button>
+                        <button type="button" id="resendRegOtpBtn" onclick="resendRegistrationOtp()" class="text-tech-accent hover:underline font-bold">إعادة إرسال الكود</button>
+                    </div>
+                </form>"""
+
+assert reg_form_end in html
+html = html.replace(reg_form_end, reg_form_with_otp, 1)
+
+# Add "نسيت كلمة السر؟" button inside loginFormContainer
+login_pass_block = """                    <div>
+                        <label class="block text-xs font-bold text-gray-300 mb-1">كلمة السر</label>
+                        <input type="password" id="loginPassword" required placeholder="••••••••" class="w-full bg-tech-dark border border-gray-700 rounded-xl p-3 text-xs text-white focus:outline-none focus:border-tech-accent">
+                    </div>"""
+
+login_pass_with_forgot = """                    <div>
+                        <div class="flex items-center justify-between mb-1">
+                            <label class="block text-xs font-bold text-gray-300">كلمة السر</label>
+                            <button type="button" onclick="openForgotPasswordModal()" class="text-[11px] text-tech-accent hover:underline font-bold">نسيت كلمة السر؟</button>
+                        </div>
+                        <input type="password" id="loginPassword" required placeholder="••••••••" class="w-full bg-tech-dark border border-gray-700 rounded-xl p-3 text-xs text-white focus:outline-none focus:border-tech-accent">
+                    </div>"""
+
+assert login_pass_block in html
+html = html.replace(login_pass_block, login_pass_with_forgot, 1)
+
+# Add New Device OTP Modal & Forgot Password Modal right before closing </div> of authModal
+auth_modal_closing = """                <div class="mt-4 text-center text-xs text-gray-400">
+                    لديك حساب بالفعل؟
+                    <button onclick="toggleAuthForms('login')" class="text-tech-accent font-bold underline mr-1">تسجيل الدخول</button>
+                </div>
+            </div>
+        </div>
+    </div>"""
+
+security_modals = """                <div class="mt-4 text-center text-xs text-gray-400">
+                    لديك حساب بالفعل؟
+                    <button onclick="toggleAuthForms('login')" class="text-tech-accent font-bold underline mr-1">تسجيل الدخول</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Trusted Device / Admin OTP Verification Modal -->
+    <div id="deviceOtpModal" class="fixed inset-0 bg-black/75 backdrop-blur-md z-50 flex items-center justify-center p-4 opacity-0 pointer-events-none transition-opacity duration-300">
+        <div class="glass-panel w-full max-w-md rounded-3xl overflow-hidden shadow-2xl relative p-6 sm:p-8 border border-tech-accent/40 transform scale-95 transition-transform duration-300" id="deviceOtpModalBox">
+            <button onclick="closeDeviceOtpModal()" class="absolute top-4 left-4 w-8 h-8 bg-gray-800 hover:bg-gray-700 rounded-full flex items-center justify-center text-gray-300">
+                <i class="fas fa-times"></i>
+            </button>
+            <div class="text-center mb-5">
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-purple-600 to-tech-accent text-white text-xl font-black mx-auto flex items-center justify-center mb-2 shadow-lg">
+                    <i class="fas fa-shield-halved"></i>
+                </div>
+                <h3 class="text-xl font-black text-white">تحقق الأمان لجهاز جديد</h3>
+                <p id="deviceOtpSubtitle" class="text-xs text-gray-400 mt-1">تم رصد دخول من جهاز غير موثوق. أدخل كود Firebase المرسل إلى رقمك.</p>
+            </div>
+            <div id="deviceOtpError" role="alert" class="hidden mb-3 p-3 rounded-xl border border-red-500/40 bg-red-500/10 text-red-300 text-xs font-bold"></div>
+            <form onsubmit="handleVerifyDeviceOtp(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-gray-300 mb-1">كود التحقق (6 أرقام)</label>
+                    <input type="text" id="deviceOtpCode" required maxlength="6" inputmode="numeric" dir="ltr" placeholder="••••••" class="w-full bg-tech-dark border border-gray-700 rounded-xl p-3 text-sm font-mono tracking-widest text-center text-white focus:outline-none focus:border-tech-accent">
+                </div>
+                <div id="deviceOtpRecaptchaContainer" class="flex justify-center"></div>
+                <button id="verifyDeviceOtpBtn" type="submit" class="w-full bg-gradient-to-r from-tech-blue to-tech-accent text-tech-dark font-black py-3.5 rounded-xl shadow-lg transition">
+                    تأكيد الكود وتسجيل الدخول
+                </button>
+                <div class="text-center">
+                    <button type="button" onclick="resendDeviceOtp()" class="text-xs text-tech-accent hover:underline font-bold">إعادة إرسال كود Firebase</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Forgot Password Modal via Firebase Phone OTP -->
+    <div id="forgotPasswordModal" class="fixed inset-0 bg-black/75 backdrop-blur-md z-50 flex items-center justify-center p-4 opacity-0 pointer-events-none transition-opacity duration-300">
+        <div class="glass-panel w-full max-w-md rounded-3xl overflow-hidden shadow-2xl relative p-6 sm:p-8 border border-tech-accent/40 transform scale-95 transition-transform duration-300" id="forgotPasswordModalBox">
+            <button onclick="closeForgotPasswordModal()" class="absolute top-4 left-4 w-8 h-8 bg-gray-800 hover:bg-gray-700 rounded-full flex items-center justify-center text-gray-300">
+                <i class="fas fa-times"></i>
+            </button>
+            <div class="text-center mb-5">
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-tech-blue to-tech-accent text-tech-dark text-xl font-black mx-auto flex items-center justify-center mb-2 shadow-lg">
+                    <i class="fas fa-key"></i>
+                </div>
+                <h3 class="text-xl font-black text-white">استعادة كلمة السر</h3>
+                <p class="text-xs text-gray-400 mt-1">أدخل رقم الموبايل المسجل لاستلام كود التحقق وتعيين كلمة سر جديدة</p>
+            </div>
+            <div id="forgotError" role="alert" class="hidden mb-3 p-3 rounded-xl border border-red-500/40 bg-red-500/10 text-red-300 text-xs font-bold"></div>
+
+            <!-- Step 1: Request OTP -->
+            <form id="forgotStep1Form" onsubmit="handleSendForgotOtp(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-gray-300 mb-1">رقم الموبايل المسجل</label>
+                    <input type="tel" id="forgotPhone" required maxlength="15" dir="ltr" placeholder="01097071434" class="w-full bg-tech-dark border border-gray-700 rounded-xl p-3 text-xs text-white text-right focus:outline-none focus:border-tech-accent">
+                </div>
+                <div id="forgotRecaptchaContainer" class="flex justify-center"></div>
+                <button id="sendForgotOtpBtn" type="submit" class="w-full bg-gradient-to-r from-tech-blue to-tech-accent text-tech-dark font-black py-3.5 rounded-xl shadow-lg transition">
+                    إرسال كود التحقق
+                </button>
+            </form>
+
+            <!-- Step 2: Verify OTP & Set New Password -->
+            <form id="forgotStep2Form" onsubmit="handleResetPasswordWithOtp(event)" class="hidden space-y-3">
+                <div>
+                    <label class="block text-xs font-bold text-gray-300 mb-1">كود التحقق المرسل</label>
+                    <input type="text" id="forgotOtpCode" required maxlength="6" inputmode="numeric" dir="ltr" placeholder="123456" class="w-full bg-tech-dark border border-gray-700 rounded-xl p-3 text-sm font-mono tracking-widest text-center text-white focus:outline-none focus:border-tech-accent">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-gray-300 mb-1">كلمة السر الجديدة</label>
+                    <input type="password" id="forgotNewPassword" required minlength="6" placeholder="أدخل كلمة سر جديدة (6 أحرف فأكثر)" class="w-full bg-tech-dark border border-gray-700 rounded-xl p-3 text-xs text-white focus:outline-none focus:border-tech-accent">
+                </div>
+                <button id="resetPassConfirmBtn" type="submit" class="w-full bg-gradient-to-r from-tech-blue to-tech-accent text-tech-dark font-black py-3.5 rounded-xl shadow-lg transition">
+                    تأكيد الكود وتغيير كلمة السر
+                </button>
+            </form>
+        </div>
+    </div>"""
+
+assert auth_modal_closing in html
+html = html.replace(auth_modal_closing, security_modals, 1)
+
+# 4. Replace auth logic in JS with Firebase Phone Auth OTP flows:
+# - Once during registration
+# - Every time admin logs in from an unfamiliar device (trusted devices tracked per user/device ID)
+# - During forgot password reset flow
+old_auth_js_start = """        function openAuthModal(mode = 'login') {"""
+old_auth_js_end = """        function handleLogout() {"""
+
+start_idx = html.index(old_auth_js_start)
+end_idx = html.index(old_auth_js_end)
+
+new_auth_js = """        let authClient = null;
+        let pendingRegData = null;
+        let pendingRegConfirmation = null;
+        let pendingLoginUser = null;
+        let pendingLoginDeviceId = null;
+        let pendingLoginConfirmation = null;
+        let pendingForgotPhone = null;
+        let pendingForgotUserId = null;
+        let pendingForgotConfirmation = null;
+        let recaptchaVerifiers = {};
+
+        function getAuthInstance() {
+            if (authClient) return authClient;
+            if (typeof firebase !== 'undefined') {
+                const app = firebase.apps.length ? firebase.app() : firebase.initializeApp(firebaseConfig);
+                if (typeof app.auth === 'function') {
+                    authClient = app.auth();
+                    authClient.languageCode = 'ar';
+                }
+            }
+            return authClient;
+        }
+
+        function getOrCreateDeviceId() {
+            let devId = localStorage.getItem('topline_device_id');
+            if (!devId) {
+                devId = 'dev_' + Date.now() + '_' + Math.random().toString(36).slice(2, 10);
+                localStorage.setItem('topline_device_id', devId);
+            }
+            return devId;
+        }
+
+        function isDeviceTrustedForUser(user) {
+            if (!user) return false;
+            const devId = getOrCreateDeviceId();
+            const trustedList = Array.isArray(user.trustedDevices) ? user.trustedDevices : [];
+            return trustedList.includes(devId);
+        }
+
+        function markDeviceTrustedForUser(user) {
+            if (!user) return user;
+            const devId = getOrCreateDeviceId();
+            const trustedList = Array.isArray(user.trustedDevices) ? [...user.trustedDevices] : [];
+            if (!trustedList.includes(devId)) {
+                trustedList.push(devId);
+            }
+            user.trustedDevices = trustedList;
+            const idx = state.users.findIndex(u => u.id === user.id);
+            if (idx > -1) {
+                state.users[idx] = { ...state.users[idx], trustedDevices: trustedList };
+            }
+            syncUserToCloud(user);
+            return user;
+        }
+
+        function toInternationalEgyptPhone(localPhone) {
+            const cleaned = normalizePhoneNumber(localPhone);
+            if (cleaned.startsWith('0') && cleaned.length === 11) {
+                return '+2' + cleaned;
+            }
+            if (localPhone && localPhone.trim().startsWith('+')) {
+                return localPhone.trim();
+            }
+            return '+20' + cleaned;
+        }
+
+        function setupRecaptcha(containerId, keyName) {
+            const auth = getAuthInstance();
+            const container = document.getElementById(containerId);
+            if (!auth || !container || typeof firebase.auth.RecaptchaVerifier !== 'function') return null;
+
+            if (recaptchaVerifiers[keyName]) {
+                try {
+                    recaptchaVerifiers[keyName].clear();
+                } catch (_) {}
+                recaptchaVerifiers[keyName] = null;
+            }
+            container.innerHTML = '';
+
+            const verifier = new firebase.auth.RecaptchaVerifier(containerId, {
+                size: 'invisible'
+            }, auth);
+            recaptchaVerifiers[keyName] = verifier;
+            return verifier;
+        }
+
+        async function sendFirebasePhoneOtp(phone, containerId, keyName) {
+            const auth = getAuthInstance();
+            if (!auth) {
+                throw new Error('Firebase Phone Auth غير مهيأ. تأكد من تفعيل Phone Authentication في Firebase Console.');
+            }
+            const intlPhone = toInternationalEgyptPhone(phone);
+            const verifier = setupRecaptcha(containerId, keyName);
+            if (!verifier) {
+                throw new Error('تعذر تهيئة التحقق الأمني reCAPTCHA من Firebase.');
+            }
+            return await auth.signInWithPhoneNumber(intlPhone, verifier);
+        }
+
+        function openAuthModal(mode = 'login') {
+            const modal = document.getElementById('authModal');
+            const modalBox = document.getElementById('authModalBox');
+            toggleAuthForms(mode);
+            modal.classList.remove('opacity-0', 'pointer-events-none');
+            modalBox.classList.remove('scale-95');
+        }
+
+        function closeAuthModal() {
+            const modal = document.getElementById('authModal');
+            const modalBox = document.getElementById('authModalBox');
+            modal.classList.add('opacity-0', 'pointer-events-none');
+            modalBox.classList.add('scale-95');
+        }
+
+        function normalizePhoneNumber(rawPhone) {
+            const digits = (rawPhone || '').replace(/[^0-9]/g, '');
+            if (digits.startsWith('20') && digits.length >= 12) {
+                return '0' + digits.slice(2);
+            }
+            return digits;
+        }
+
+        function showRegistrationError(message) {
+            const box = document.getElementById('registerError');
+            if (!box) return;
+            box.textContent = message;
+            box.classList.remove('hidden');
+        }
+
+        function clearRegistrationError() {
+            const box = document.getElementById('registerError');
+            if (!box) return;
+            box.textContent = '';
+            box.classList.add('hidden');
+        }
+
+        function getRegistrationErrorMessage(error) {
+            const code = error && error.code ? error.code : '';
+            if (code.includes('permission-denied')) return 'تعذر إنشاء الحساب بسبب صلاحيات قاعدة البيانات. يرجى التواصل مع إدارة المتجر.';
+            if (code.includes('invalid-phone-number')) return 'رقم الموبايل غير صالح لإرسال كود التحقق عبر Firebase.';
+            if (code.includes('too-many-requests')) return 'تم إرسال طلبات تحقق كثيرة مؤقتًا. انتظر قليلًا ثم أعد المحاولة.';
+            if (code.includes('captcha-check-failed') || code.includes('auth/')) return 'تعذر إرسال كود التحقق من Firebase. تحقق من تفعيل Phone Auth والنطاقات المسموحة.';
+            if (code.includes('unavailable') || code.includes('network')) return 'تعذر الاتصال بالخادم. تحقق من الإنترنت وحاول مرة أخرى.';
+            if (code.includes('already-exists')) return 'رقم الموبايل مسجل بالفعل. سجل الدخول بدلاً من إنشاء حساب جديد.';
+            return (error && error.message) ? error.message : 'حدث خطأ أثناء إنشاء الحساب. لم يتم إكمال التسجيل، حاول مرة أخرى.';
+        }
+
+        function resetRegistrationOtpStep() {
+            pendingRegData = null;
+            pendingRegConfirmation = null;
+            document.getElementById('registerOtpForm').classList.add('hidden');
+            document.getElementById('registerStep1Form').classList.remove('hidden');
+            clearRegistrationError();
+        }
+
+        function toggleAuthForms(mode) {
+            const loginForm = document.getElementById('loginFormContainer');
+            const regForm = document.getElementById('registerFormContainer');
+            if (mode === 'register') {
+                clearRegistrationError();
+                resetRegistrationOtpStep();
+                loginForm.classList.add('hidden');
+                regForm.classList.remove('hidden');
+            } else {
+                regForm.classList.add('hidden');
+                loginForm.classList.remove('hidden');
+            }
+        }
+
+        function completeUserLoginSession(user) {
+            localStorage.removeItem('topline_cart_guest');
+            state.currentUser = user;
+            localStorage.setItem('topline_session', JSON.stringify(user));
+            loadCurrentUserCart();
+            saveStateToLocalStorage();
+            renderAuthNav();
+            updateCartUI();
+            closeAuthModal();
+            showToast(`أهلاً بك مجدداً يا ${user.name}`);
+            if (user.role === 'admin') {
+                switchTab('admin');
+            }
+        }
+
+        function openDeviceOtpModal(subtitleText) {
+            const modal = document.getElementById('deviceOtpModal');
+            const modalBox = document.getElementById('deviceOtpModalBox');
+            const errBox = document.getElementById('deviceOtpError');
+            const subEl = document.getElementById('deviceOtpSubtitle');
+            if (errBox) {
+                errBox.textContent = '';
+                errBox.classList.add('hidden');
+            }
+            if (subEl && subtitleText) {
+                subEl.textContent = subtitleText;
+            }
+            document.getElementById('deviceOtpCode').value = '';
+            modal.classList.remove('opacity-0', 'pointer-events-none');
+            modalBox.classList.remove('scale-95');
+        }
+
+        function closeDeviceOtpModal() {
+            const modal = document.getElementById('deviceOtpModal');
+            const modalBox = document.getElementById('deviceOtpModalBox');
+            modal.classList.add('opacity-0', 'pointer-events-none');
+            modalBox.classList.add('scale-95');
+            pendingLoginUser = null;
+            pendingLoginDeviceId = null;
+            pendingLoginConfirmation = null;
+        }
+
+        async function resendDeviceOtp() {
+            const errBox = document.getElementById('deviceOtpError');
+            if (!pendingLoginUser) return;
+            const targetPhone = pendingLoginUser.phone || '01097071434';
+            try {
+                pendingLoginConfirmation = await sendFirebasePhoneOtp(targetPhone, 'deviceOtpRecaptchaContainer', 'deviceOtp');
+                if (errBox) errBox.classList.add('hidden');
+                showToast('تم إعادة إرسال كود التحقق عبر Firebase');
+            } catch (err) {
+                if (errBox) {
+                    errBox.textContent = getRegistrationErrorMessage(err);
+                    errBox.classList.remove('hidden');
+                }
+            }
+        }
+
+        async function handleVerifyDeviceOtp(e) {
+            e.preventDefault();
+            const errBox = document.getElementById('deviceOtpError');
+            const btn = document.getElementById('verifyDeviceOtpBtn');
+            const code = document.getElementById('deviceOtpCode').value.trim();
+
+            if (!pendingLoginConfirmation || !pendingLoginUser) {
+                if (errBox) {
+                    errBox.textContent = 'انتهت جلسة التحقق. أعد تسجيل الدخول وطلب الكود.';
+                    errBox.classList.remove('hidden');
+                }
+                return;
+            }
+
+            btn.disabled = true;
+            btn.textContent = 'جاري التحقق من الكود...';
+
+            try {
+                await pendingLoginConfirmation.confirm(code);
+                const verifiedUser = markDeviceTrustedForUser(pendingLoginUser);
+                const loggedUser = { ...verifiedUser };
+                closeDeviceOtpModal();
+                completeUserLoginSession(loggedUser);
+            } catch (err) {
+                if (errBox) {
+                    errBox.textContent = 'كود التحقق غير صحيح أو منتهي الصلاحية. حاول مرة أخرى.';
+                    errBox.classList.remove('hidden');
+                }
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'تأكيد الكود وتسجيل الدخول';
+            }
+        }
+
+        async function handleLogin(e) {
+            e.preventDefault();
+            const rawIdentifier = document.getElementById('loginIdentifier').value.trim();
+            const normalizedPhone = normalizePhoneNumber(rawIdentifier);
+            const pass = document.getElementById('loginPassword').value;
+
+            const foundUser = state.users.find(u => {
+                const emailMatch = u.email && u.email.toLowerCase() === rawIdentifier.toLowerCase();
+                const phoneMatch = u.phone && (u.phone === rawIdentifier || (normalizedPhone && normalizePhoneNumber(u.phone) === normalizedPhone));
+                return (emailMatch || phoneMatch) && u.password === pass;
+            });
+
+            if (!foundUser) {
+                showToast("رقم الموبايل أو كلمة السر غير صحيحة", "error");
+                return;
+            }
+
+            // Admin requires Firebase OTP every time logging in from a new/unfamiliar device
+            if (foundUser.role === 'admin' && !isDeviceTrustedForUser(foundUser)) {
+                const adminPhone = foundUser.phone || '01097071434';
+                try {
+                    pendingLoginUser = foundUser;
+                    pendingLoginDeviceId = getOrCreateDeviceId();
+                    pendingLoginConfirmation = await sendFirebasePhoneOtp(adminPhone, 'deviceOtpRecaptchaContainer', 'deviceOtp');
+                    openDeviceOtpModal(`دخول الأدمن من جهاز جديد: تم إرسال كود Firebase إلى ${adminPhone}`);
+                } catch (err) {
+                    pendingLoginUser = null;
+                    pendingLoginConfirmation = null;
+                    showToast(getRegistrationErrorMessage(err), "error");
+                }
+                return;
+            }
+
+            completeUserLoginSession(foundUser);
+        }
+
+        async function handleRegister(e) {
+            e.preventDefault();
+            clearRegistrationError();
+
+            const name = document.getElementById('regName').value.trim();
+            const phone = normalizePhoneNumber(document.getElementById('regPhone').value.trim());
+            const password = document.getElementById('regPassword').value;
+            const submitBtn = document.getElementById('registerSubmitBtn');
+
+            if (name.length < 2) {
+                showRegistrationError('يرجى إدخال الاسم بالكامل بشكل صحيح.');
+                return;
+            }
+            if (!/^01[0125][0-9]{8}$/.test(phone)) {
+                showRegistrationError('رقم الموبايل غير صحيح. أدخل رقمًا مصريًا مكونًا من 11 رقمًا.');
+                return;
+            }
+            if (password.length < 6) {
+                showRegistrationError('كلمة السر يجب ألا تقل عن 6 أحرف.');
+                return;
+            }
+            if (state.users.some(u => u.phone && normalizePhoneNumber(u.phone) === phone)) {
+                showRegistrationError('رقم الموبايل مسجل بالفعل. يرجى تسجيل الدخول.');
+                return;
+            }
+            if (!firestoreReady || !db) {
+                showRegistrationError('الخادم غير متاح حاليًا، لم يتم إنشاء الحساب. تحقق من الاتصال وحاول مرة أخرى.');
+                return;
+            }
+
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'جاري إرسال كود Firebase...';
+
+            try {
+                const existing = await db.collection('users')
+                    .where('phone', '==', phone)
+                    .limit(1)
+                    .get();
+
+                if (!existing.empty) {
+                    showRegistrationError('رقم الموبايل مسجل بالفعل. يرجى تسجيل الدخول.');
+                    return;
+                }
+
+                // Send Firebase Phone OTP once during account creation
+                pendingRegData = { name, phone, password };
+                pendingRegConfirmation = await sendFirebasePhoneOtp(phone, 'regRecaptchaContainer', 'register');
+
+                document.getElementById('regOtpTargetPhone').textContent = toInternationalEgyptPhone(phone);
+                document.getElementById('regOtpCode').value = '';
+                document.getElementById('registerStep1Form').classList.add('hidden');
+                document.getElementById('registerOtpForm').classList.remove('hidden');
+                showToast('تم إرسال كود التحقق إلى رقم الموبايل');
+            } catch (error) {
+                console.error('Registration OTP send error:', error);
+                showRegistrationError(getRegistrationErrorMessage(error));
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'إرسال كود التحقق وإنشاء الحساب';
+            }
+        }
+
+        async function resendRegistrationOtp() {
+            if (!pendingRegData) return;
+            clearRegistrationError();
+            try {
+                pendingRegConfirmation = await sendFirebasePhoneOtp(pendingRegData.phone, 'regRecaptchaContainer', 'register');
+                showToast('تم إعادة إرسال كود التحقق');
+            } catch (error) {
+                showRegistrationError(getRegistrationErrorMessage(error));
+            }
+        }
+
+        async function handleVerifyRegisterOtp(e) {
+            e.preventDefault();
+            clearRegistrationError();
+            const otpCode = document.getElementById('regOtpCode').value.trim();
+            const verifyBtn = document.getElementById('regVerifyOtpBtn');
+
+            if (!pendingRegData || !pendingRegConfirmation) {
+                showRegistrationError('انتهت جلسة التحقق. أعد إدخال البيانات لإرسال كود جديد.');
+                resetRegistrationOtpStep();
+                return;
+            }
+
+            verifyBtn.disabled = true;
+            verifyBtn.textContent = 'جاري تأكيد الكود...';
+
+            try {
+                await pendingRegConfirmation.confirm(otpCode);
+
+                const newUser = {
+                    id: 'usr_' + Date.now(),
+                    name: pendingRegData.name,
+                    phone: pendingRegData.phone,
+                    email: `${pendingRegData.phone}@phone.topline.local`,
+                    password: pendingRegData.password,
+                    role: 'customer',
+                    phoneVerified: true,
+                    trustedDevices: [getOrCreateDeviceId()],
+                    createdAt: new Date().toISOString()
+                };
+
+                await db.collection('users').doc(String(newUser.id)).set(newUser);
+
+                state.users.push(newUser);
+                try {
+                    saveStateToLocalStorage();
+                } catch (storageError) {
+                    console.warn('Local cache save failed after cloud registration:', storageError);
+                }
+
+                pendingRegData = null;
+                pendingRegConfirmation = null;
+                document.getElementById('registerStep1Form').reset();
+                document.getElementById('registerOtpForm').reset();
+                resetRegistrationOtpStep();
+                renderAdminUsers();
+                updateDashboardStats();
+                closeAuthModal();
+                completeUserLoginSession(newUser);
+                showToast('تم تأكيد الكود وإنشاء حسابك بنجاح في Top Line Store');
+            } catch (error) {
+                console.error('Register OTP confirm error:', error);
+                showRegistrationError('كود التحقق غير صحيح أو منتهي الصلاحية. تحقق من الكود وحاول مرة أخرى.');
+            } finally {
+                verifyBtn.disabled = false;
+                verifyBtn.textContent = 'تأكيد الكود وإتمام إنشاء الحساب';
+            }
+        }
+
+        function openForgotPasswordModal() {
+            closeAuthModal();
+            const modal = document.getElementById('forgotPasswordModal');
+            const modalBox = document.getElementById('forgotPasswordModalBox');
+            const errBox = document.getElementById('forgotError');
+            if (errBox) {
+                errBox.textContent = '';
+                errBox.classList.add('hidden');
+            }
+            document.getElementById('forgotStep1Form').classList.remove('hidden');
+            document.getElementById('forgotStep2Form').classList.add('hidden');
+            document.getElementById('forgotStep1Form').reset();
+            document.getElementById('forgotStep2Form').reset();
+            pendingForgotPhone = null;
+            pendingForgotUserId = null;
+            pendingForgotConfirmation = null;
+            modal.classList.remove('opacity-0', 'pointer-events-none');
+            modalBox.classList.remove('scale-95');
+        }
+
+        function closeForgotPasswordModal() {
+            const modal = document.getElementById('forgotPasswordModal');
+            const modalBox = document.getElementById('forgotPasswordModalBox');
+            modal.classList.add('opacity-0', 'pointer-events-none');
+            modalBox.classList.add('scale-95');
+        }
+
+        async function handleSendForgotOtp(e) {
+            e.preventDefault();
+            const errBox = document.getElementById('forgotError');
+            const btn = document.getElementById('sendForgotOtpBtn');
+            const phone = normalizePhoneNumber(document.getElementById('forgotPhone').value.trim());
+
+            if (errBox) {
+                errBox.textContent = '';
+                errBox.classList.add('hidden');
+            }
+
+            const matchedUser = state.users.find(u => u.phone && normalizePhoneNumber(u.phone) === phone);
+            if (!matchedUser) {
+                if (errBox) {
+                    errBox.textContent = 'رقم الموبايل غير مسجل في أي حساب.';
+                    errBox.classList.remove('hidden');
+                }
+                return;
+            }
+
+            btn.disabled = true;
+            btn.textContent = 'جاري إرسال الكود...';
+
+            try {
+                pendingForgotPhone = phone;
+                pendingForgotUserId = matchedUser.id;
+                pendingForgotConfirmation = await sendFirebasePhoneOtp(phone, 'forgotRecaptchaContainer', 'forgot');
+
+                document.getElementById('forgotStep1Form').classList.add('hidden');
+                document.getElementById('forgotStep2Form').classList.remove('hidden');
+                showToast('تم إرسال كود استعادة كلمة السر عبر Firebase');
+            } catch (err) {
+                if (errBox) {
+                    errBox.textContent = getRegistrationErrorMessage(err);
+                    errBox.classList.remove('hidden');
+                }
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'إرسال كود التحقق';
+            }
+        }
+
+        async function handleResetPasswordWithOtp(e) {
+            e.preventDefault();
+            const errBox = document.getElementById('forgotError');
+            const btn = document.getElementById('resetPassConfirmBtn');
+            const otpCode = document.getElementById('forgotOtpCode').value.trim();
+            const newPass = document.getElementById('forgotNewPassword').value;
+
+            if (newPass.length < 6) {
+                if (errBox) {
+                    errBox.textContent = 'كلمة السر الجديدة يجب ألا تقل عن 6 أحرف.';
+                    errBox.classList.remove('hidden');
+                }
+                return;
+            }
+
+            if (!pendingForgotConfirmation || !pendingForgotUserId) {
+                if (errBox) {
+                    errBox.textContent = 'انتهت جلسة التحقق. أعد إدخال رقم الموبايل.';
+                    errBox.classList.remove('hidden');
+                }
+                return;
+            }
+
+            btn.disabled = true;
+            btn.textContent = 'جاري تأكيد الكود وتحديث كلمة السر...';
+
+            try {
+                await pendingForgotConfirmation.confirm(otpCode);
+
+                const idx = state.users.findIndex(u => u.id === pendingForgotUserId);
+                if (idx > -1) {
+                    state.users[idx] = {
+                        ...state.users[idx],
+                        password: newPass
+                    };
+                    saveStateToLocalStorage();
+                    syncUserToCloud(state.users[idx]);
+                }
+
+                closeForgotPasswordModal();
+                showToast('تم تأكيد الكود وتغيير كلمة السر بنجاح. يمكنك تسجيل الدخول الآن.');
+                openAuthModal('login');
+            } catch (err) {
+                if (errBox) {
+                    errBox.textContent = 'كود التحقق غير صحيح أو منتهي الصلاحية.';
+                    errBox.classList.remove('hidden');
+                }
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'تأكيد الكود وتغيير كلمة السر';
+            }
+        }
+
+"""
+
+html = html[:start_idx] + new_auth_js + html[end_idx:]
+
+with open("topline_store_fixed.html", "w", encoding="utf-8") as f:
+    f.write(html)
+
+print("Successfully updated topline_store_fixed.html")
+
+ناتج الرمز
+
+Successfully updated topline_store_fixed.html
+
+تم تحديث الملف بالكامل وتطبيق المطلوب في topline_store_fixed.html:
+
+    كود التحقق الحقيقي من Firebase Phone Auth (signInWithPhoneNumber):
+
+        مرة واحدة عند إنشاء الحساب: يرسل كود تحقق حقيقي من Firebase إلى رقم الموبايل أثناء التسجيل ولا يكرر مطالبة العميل بالكود بعد تأكيده.
+
+        عند دخول الأدمن من جهاز غريب: يتم ربط كل جهاز بمعرّف جهاز (topline_device_id) وقائمة trustedDevices؛ وعند محاولة دخول حساب الأدمن من جهاز غير موثوق يُطلب منه كود Firebase قبل فتح لوحة الإدارة ثم يُعتمد الجهاز بعد تأكيد الكود.
+
+        عند نسيان الباسورد: أضفت زر «نسيت كلمة السر؟» في نافذة الدخول يفتح نافذة استعادة تطلب رقم الموبايل، ترسل كود التحقق من Firebase، وتسمح بتعيين كلمة سر جديدة بعد تأكيد الكود.
+
+    استبدال إيميل المدير برقم 01097071434: تم إزالة إيميل المدير في بيانات الأدمن (DEFAULT_ADMIN) وتحديث بيانات التواصل في الفوتر إلى 01097071434.
+
+(ملاحظة: تأكد من تفعيل Phone في Firebase Authentication وإضافة دومين موقعك ضمن Authorized domains في لوحة Firebase ليتمكن المتصفح من إرسال أكواد OTP الفعلية).
+
+ابعت ملف ال index بعد التعديل
+
+تم تجهيز وإرسال ملف index.html بعد التعديلات المطلوبة
+.   
+topline_store_fixed.html+ 1
+أبرز ما تم تضمينه في الملف:
+
+    كود التحقق من Firebase Phone Auth
+
+        مرة واحدة فقط عند إنشاء الحساب الجديد عبر تأكيد الكود المرسل إلى رقم الموبايل
+        .
+
+        في كل مرة يحاول فيها الأدمن تسجيل الدخول من جهاز غير موثوق (trustedDevices)، يُطلب منه كود التحقق ثم يُعتمد الجهاز بعد نجاح التأكيد
+        .
+
+        عند الضغط على «نسيت كلمة السر؟» في نافذة الدخول، يرسل كود التحقق إلى رقم الموبايل المسجل لتعيين كلمة سر جديدة
+        .
+
+    بيانات المدير
+
+        تم استبدال إيميل المدير برقم 01097071434 في بيانات الإدارة والفوتر
+        .
+    topline_store_fixed.html
+
+رمز HTML
+index
+ HTML 
+بلغت سقف الاستخدام. سيتجدّد سقف الاستخدام في ‎14 ديسمبربلغت سقف الاستخدام · سيتجدّد سقف الاستخدام في ‎14 ديسمبر
+عرض بيانات الاستخدام
+ترقية
+
+
+‫Gemini هو نموذج ذكاء اصطناعي وقد يعرض معلومات خاطئة.
+جارٍ تحليل البيانات
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -45,6 +887,7 @@
             font-family: 'Cairo', sans-serif;
             background-color: #0B0F19;
             color: #F8FAFC;
+            overflow-x: hidden;
         }
         ::-webkit-scrollbar {
             width: 8px;
@@ -56,43 +899,168 @@
             background: #0071E3;
             border-radius: 4px;
         }
-        
+
+        /* 3D Spatial Stage & Perspective */
+        .scene-3d {
+            perspective: 1600px;
+            transform-style: preserve-3d;
+        }
+
+        .hero-stage-3d {
+            perspective: 1800px;
+            transform-style: preserve-3d;
+        }
+
+        .hero-card-3d {
+            transform-style: preserve-3d;
+            transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+            will-change: transform;
+            box-shadow:
+                0 30px 65px -18px rgba(0, 0, 0, 0.75),
+                0 0 40px rgba(0, 240, 255, 0.16),
+                inset 0 1px 0 rgba(255, 255, 255, 0.18);
+        }
+
+        .layer-float-front {
+            transform: translateZ(36px);
+            transition: transform 0.3s ease;
+        }
+
+        .layer-float-mid {
+            transform: translateZ(18px);
+            transition: transform 0.3s ease;
+        }
+
+        .layer-float-back {
+            transform: translateZ(-24px);
+        }
+
+        @keyframes float3D {
+            0%, 100% {
+                transform: translateY(0px) rotateX(2deg) rotateY(-4deg);
+            }
+            50% {
+                transform: translateY(-10px) rotateX(-1.5deg) rotateY(4deg);
+            }
+        }
+
+        .animate-float-3d {
+            animation: float3D 6.5s ease-in-out infinite;
+        }
+
+        @keyframes orbitSlow {
+            0% {
+                transform: rotateZ(0deg) translateZ(-12px);
+            }
+            100% {
+                transform: rotateZ(360deg) translateZ(-12px);
+            }
+        }
+
+        .orbit-ring-3d {
+            animation: orbitSlow 28s linear infinite;
+            transform-style: preserve-3d;
+        }
+
         /* 3D Glassmorphism & Cyber Tech Styling */
         .glass-panel {
-            background: rgba(22, 31, 51, 0.75);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
-            border: 1px solid rgba(0, 240, 255, 0.15);
+            background: linear-gradient(145deg, rgba(22, 31, 51, 0.84), rgba(13, 19, 34, 0.9));
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid rgba(0, 240, 255, 0.16);
+            box-shadow:
+                0 16px 36px -14px rgba(0, 0, 0, 0.65),
+                inset 0 1px 0 rgba(255, 255, 255, 0.08);
         }
+
         .glass-header {
-            background: rgba(11, 15, 25, 0.85);
-            backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px);
-            border-b: 1px solid rgba(255, 255, 255, 0.08);
+            background: rgba(11, 15, 25, 0.86);
+            backdrop-filter: blur(22px);
+            -webkit-backdrop-filter: blur(22px);
+            border-bottom: 1px solid rgba(0, 240, 255, 0.12);
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
         }
+
         .card-3d {
-            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease, border-color 0.35s ease;
             transform-style: preserve-3d;
-            perspective: 1000px;
+            will-change: transform;
         }
+
+        .card-3d::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            background: radial-gradient(420px circle at var(--mouse-x, 50%) var(--mouse-y, 50%), rgba(0, 240, 255, 0.14), transparent 65%);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        .card-3d:hover::before {
+            opacity: 1;
+        }
+
         .card-3d:hover {
-            transform: translateY(-8px) rotateX(2deg) rotateY(-2deg);
-            box-shadow: 0 20px 40px -15px rgba(0, 240, 255, 0.25), 0 0 30px rgba(0, 113, 227, 0.3);
-            border-color: rgba(0, 240, 255, 0.4);
+            box-shadow:
+                0 28px 50px -18px rgba(0, 0, 0, 0.85),
+                0 0 32px rgba(0, 240, 255, 0.22),
+                0 0 45px rgba(0, 113, 227, 0.28);
+            border-color: rgba(0, 240, 255, 0.45);
         }
+
+        .card-3d-inner {
+            transform: translateZ(14px);
+        }
+
+        .depth-pill-3d {
+            box-shadow:
+                0 8px 18px -6px rgba(0, 0, 0, 0.55),
+                inset 0 1px 0 rgba(255, 255, 255, 0.12);
+            transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+        }
+
+        .depth-pill-3d:hover {
+            transform: translateY(-3px) translateZ(8px);
+            box-shadow:
+                0 14px 24px -8px rgba(0, 240, 255, 0.22),
+                inset 0 1px 0 rgba(255, 255, 255, 0.2);
+        }
+
         .glow-text {
-            text-shadow: 0 0 15px rgba(0, 240, 255, 0.6);
+            text-shadow: 0 0 18px rgba(0, 240, 255, 0.55);
         }
+
         .glow-btn {
-            box-shadow: 0 0 20px rgba(0, 113, 227, 0.4);
+            box-shadow:
+                0 12px 26px -6px rgba(0, 113, 227, 0.55),
+                0 0 22px rgba(0, 240, 255, 0.25);
         }
+
         .glow-btn:hover {
-            box-shadow: 0 0 30px rgba(0, 240, 255, 0.7);
+            box-shadow:
+                0 16px 32px -6px rgba(0, 240, 255, 0.65),
+                0 0 32px rgba(0, 113, 227, 0.5);
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .animate-float-3d,
+            .orbit-ring-3d,
+            .card-3d,
+            .hero-card-3d {
+                animation: none !important;
+                transition: none !important;
+                transform: none !important;
+            }
         }
     </style>
     <!-- Firebase Compat SDKs for Firestore Realtime Sync -->
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 </head>
 <body class="bg-tech-dark min-h-screen flex flex-col justify-between selection:bg-tech-accent selection:text-tech-dark">
 
@@ -106,10 +1074,10 @@
     <header class="sticky top-0 z-40 glass-header transition-all duration-300">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex items-center justify-between h-20">
-                
+
                 <!-- Logo -->
                 <div class="flex items-center space-x-3 space-x-reverse cursor-pointer group" onclick="switchTab('shop')">
-                    <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-tech-blue via-tech-accent to-purple-600 p-0.5 shadow-lg group-hover:scale-105 transition transform">
+                    <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-tech-blue via-tech-accent to-purple-600 p-0.5 shadow-lg group-hover:scale-105 transition transform depth-pill-3d">
                         <div class="w-full h-full bg-tech-dark rounded-[14px] flex items-center justify-center">
                             <i class="fab fa-apple text-white text-2xl group-hover:text-tech-accent transition"></i>
                         </div>
@@ -133,14 +1101,14 @@
                         <span>العروض</span>
                         <span class="bg-gradient-to-r from-red-500 to-pink-600 text-white text-[10px] px-2 py-0.5 rounded-full font-black animate-pulse">HOT</span>
                     </button>
-                    
+
                     <!-- Customer My Orders Button -->
-                    <button id="myOrdersNavBtn" onclick="switchTab('orders')" class="hidden glass-panel hover:bg-tech-blue/20 text-tech-accent px-3.5 py-1.5 rounded-xl font-bold text-xs transition items-center gap-1.5 border border-tech-accent/30">
+                    <button id="myOrdersNavBtn" onclick="switchTab('orders')" class="hidden glass-panel hover:bg-tech-blue/20 text-tech-accent px-3.5 py-1.5 rounded-xl font-bold text-xs transition items-center gap-1.5 border border-tech-accent/30 depth-pill-3d">
                         <i class="fas fa-box-open text-xs"></i> طلباتي
                     </button>
 
                     <!-- Admin Panel Button -->
-                    <button id="adminNavBtn" onclick="switchTab('admin')" class="hidden bg-gradient-to-r from-purple-600 to-tech-blue text-white hover:opacity-90 px-3.5 py-1.5 rounded-xl font-bold text-xs transition items-center gap-1.5 shadow-lg shadow-purple-900/40">
+                    <button id="adminNavBtn" onclick="switchTab('admin')" class="hidden bg-gradient-to-r from-purple-600 to-tech-blue text-white hover:opacity-90 px-3.5 py-1.5 rounded-xl font-bold text-xs transition items-center gap-1.5 shadow-lg shadow-purple-900/40 depth-pill-3d">
                         <i class="fas fa-user-shield text-xs"></i> لوحة الإدارة
                     </button>
                 </nav>
@@ -149,13 +1117,13 @@
                 <div class="flex items-center space-x-3 space-x-reverse">
                     <!-- Search Input -->
                     <div class="relative hidden lg:block w-56">
-                        <input type="text" id="searchInput" oninput="handleSearch()" placeholder="ابحث عن آيفون، لابتوب..." 
+                        <input type="text" id="searchInput" oninput="handleSearch()" placeholder="ابحث عن آيفون، لابتوب..."
                             class="w-full bg-tech-card/80 border border-gray-700/80 text-gray-200 text-xs rounded-full py-2 px-4 pr-10 focus:outline-none focus:border-tech-accent transition">
                         <i class="fas fa-search absolute left-3 top-2.5 text-gray-400"></i>
                     </div>
 
                     <!-- Cart Trigger Button -->
-                    <button onclick="toggleCartDrawer()" class="relative p-2.5 glass-panel rounded-full text-tech-accent hover:bg-tech-blue/30 transition shadow-lg border border-tech-accent/30">
+                    <button onclick="toggleCartDrawer()" class="relative p-2.5 glass-panel rounded-full text-tech-accent hover:bg-tech-blue/30 transition shadow-lg border border-tech-accent/30 depth-pill-3d">
                         <i class="fas fa-shopping-bag text-lg"></i>
                         <span id="cartBadge" class="absolute -top-1 -right-1 bg-gradient-to-r from-tech-accent to-tech-blue text-tech-dark text-[11px] font-black w-5 h-5 rounded-full flex items-center justify-center border-2 border-tech-dark shadow">0</span>
                     </button>
@@ -173,7 +1141,7 @@
 
         <!-- Mobile Navigation Menu -->
         <div id="mobileMenu" class="hidden md:hidden glass-panel border-b border-gray-800 px-4 pt-2 pb-4 space-y-2">
-            <input type="text" id="mobileSearchInput" oninput="handleSearch('mobile')" placeholder="ابحث عن أجهزة واكسسوارات..." 
+            <input type="text" id="mobileSearchInput" oninput="handleSearch('mobile')" placeholder="ابحث عن أجهزة واكسسوارات..."
                 class="w-full bg-tech-dark border border-gray-700 text-sm rounded-xl py-2 px-4 mb-3 text-white focus:outline-none">
             <button onclick="switchTab('shop'); filterByCategory('all', this); toggleMobileMenu()" class="block w-full text-right py-2 font-bold text-tech-accent">الكل</button>
             <button onclick="switchTab('shop'); filterByCategory('آيفون', this); toggleMobileMenu()" class="block w-full text-right py-2 text-gray-300">آيفون Apple</button>
@@ -181,7 +1149,7 @@
             <button onclick="switchTab('shop'); filterByCategory('لابتوب', this); toggleMobileMenu()" class="block w-full text-right py-2 text-gray-300">لابتوبات وبوك</button>
             <button onclick="switchTab('shop'); filterByCategory('إكسسوارات', this); toggleMobileMenu()" class="block w-full text-right py-2 text-gray-300">إكسسوارات وشواحن</button>
             <button onclick="switchTab('shop'); filterByCategory('العروض', this); toggleMobileMenu()" class="block w-full text-right py-2 text-red-400 font-bold">العروض والتخفيضات 🔥</button>
-            
+
             <button id="mobileMyOrdersBtn" onclick="switchTab('orders'); toggleMobileMenu()" class="hidden w-full text-right py-2 font-bold text-tech-accent border-t border-gray-800">
                 <i class="fas fa-box-open ml-1"></i> طلباتي وحالة الشحن
             </button>
@@ -194,47 +1162,68 @@
 
     <!-- Main Content Container -->
     <main class="flex-grow">
-        
+
         <!-- View 1: Shop Page -->
-        <div id="shopTab">
-            <!-- Hero Banner 3D Cyber Section -->
-            <section class="relative overflow-hidden py-16 lg:py-24 mb-12">
-                <div class="absolute inset-0 bg-gradient-to-r from-tech-dark via-tech-card to-purple-950/40 opacity-90"></div>
+        <div id="shopTab" class="scene-3d">
+            <!-- Hero Banner 3D Spatial Stage -->
+            <section class="relative overflow-visible py-14 lg:py-24 mb-10 hero-stage-3d">
+                <div class="absolute inset-0 bg-gradient-to-r from-tech-dark via-tech-card/90 to-purple-950/40 rounded-[2.5rem] pointer-events-none layer-float-back"></div>
                 <div class="absolute -top-24 -left-24 w-96 h-96 bg-tech-accent/20 rounded-full blur-3xl pointer-events-none"></div>
                 <div class="absolute -bottom-24 -right-24 w-96 h-96 bg-tech-blue/30 rounded-full blur-3xl pointer-events-none"></div>
 
                 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
                     <div class="grid md:grid-cols-2 gap-12 items-center">
                         <div class="space-y-6 text-center md:text-right">
-                            <span class="inline-flex items-center gap-2 bg-tech-accent/10 text-tech-accent border border-tech-accent/30 px-4 py-1.5 rounded-full text-xs font-bold tracking-wide backdrop-blur-md">
-                                <i class="fas fa-bolt text-tech-gold animate-bounce"></i> Top Line Store - التكنولوجيا بين يديك
+                            <span class="inline-flex items-center gap-2 bg-tech-accent/10 text-tech-accent border border-tech-accent/30 px-4 py-1.5 rounded-full text-xs font-bold tracking-wide backdrop-blur-md depth-pill-3d">
+                                <i class="fas fa-bolt text-tech-gold animate-bounce"></i> Top Line Store - تجربة تسوق ثلاثية الأبعاد
                             </span>
                             <h2 class="text-3xl sm:text-6xl font-black leading-tight text-white tracking-tight">
                                 أحدث أجهزة <span class="text-transparent bg-clip-text bg-gradient-to-r from-tech-accent via-tech-blue to-purple-400 glow-text">آيفون، لابتوبات</span> واكسسوارات أصلية
                             </h2>
                             <p class="text-gray-300 text-sm sm:text-base leading-relaxed max-w-xl">
-                                وجهتك الأولى لشراء أجهزة أبل، الهواتف الذكية، وأقوى لابتوبات الألعاب والأعمال مع ضمان الجودة وأفضل أسعار في مصر.
+                                وجهتك الأولى لشراء أجهزة أبل، الهواتف الذكية، وأقوى لابتوبات الألعاب والأعمال بواجهة 3D تفاعلية، ضمان موثوق، وأفضل أسعار في مصر.
                             </p>
                             <div class="flex flex-wrap gap-4 justify-center md:justify-start pt-2">
-                                <a href="#catalog" class="bg-gradient-to-r from-tech-blue to-tech-accent hover:opacity-95 text-tech-dark font-black py-3.5 px-8 rounded-2xl shadow-xl shadow-tech-blue/30 transition transform hover:-translate-y-1 inline-flex items-center space-x-2 space-x-reverse glow-btn">
+                                <a href="#catalog" class="bg-gradient-to-r from-tech-blue to-tech-accent hover:opacity-95 text-tech-dark font-black py-3.5 px-8 rounded-2xl transition transform hover:-translate-y-1 inline-flex items-center space-x-2 space-x-reverse glow-btn">
                                     <span>تصفح المنتجات الآن</span>
                                     <i class="fas fa-arrow-left text-sm"></i>
                                 </a>
-                                <button onclick="filterByCategory('آيفون', this)" class="glass-panel text-white hover:bg-white/10 font-bold py-3.5 px-6 rounded-2xl transition border border-white/20">
+                                <button onclick="filterByCategory('آيفون', this)" class="glass-panel text-white hover:bg-white/10 font-bold py-3.5 px-6 rounded-2xl transition border border-white/20 depth-pill-3d">
                                     <i class="fab fa-apple ml-1 text-tech-accent"></i> قسم الآيفون
                                 </button>
                             </div>
+
+                            <!-- 3D Feature Highlights -->
+                            <div class="grid grid-cols-2 gap-3 pt-2 max-w-xl mx-auto md:mx-0 text-right">
+                                <div class="glass-panel p-3 rounded-2xl border border-gray-800 depth-pill-3d">
+                                    <p class="text-emerald-400 font-black text-xs sm:text-sm"><i class="fas fa-shield-halved ml-1"></i> ضمان 100%</p>
+                                    <p class="text-[11px] text-gray-400 mt-0.5">أجهزة أصلية ومفحوصة</p>
+                                </div>
+                                <div class="glass-panel p-3 rounded-2xl border border-gray-800 depth-pill-3d">
+                                    <p class="text-purple-400 font-black text-xs sm:text-sm"><i class="fas fa-bolt ml-1"></i> مزامنة حية</p>
+                                    <p class="text-[11px] text-gray-400 mt-0.5">مخزون وطلبات فورية</p>
+                                </div>
+                            </div>
                         </div>
 
-                        <!-- Hero 3D Card Display -->
-                        <div class="relative flex justify-center">
-                            <div class="w-full max-w-md glass-panel p-4 rounded-3xl border border-tech-accent/30 shadow-2xl relative group card-3d">
-                                <div class="absolute inset-0 bg-gradient-to-br from-tech-accent/10 to-transparent rounded-3xl pointer-events-none"></div>
-                                <img id="heroImage" src="https://media.miamicenters.com/uploads/2026/09/iPhone-18.webp?v=93c8ec600d19a5f01bd14a31e6bf56cd22df0f9b379d7818d846df0ef03becdb" 
-                                    alt="Top Line Store iPhone" class="w-full h-80 object-cover rounded-2xl shadow-2xl">
-                                <div class="mt-4 flex items-center justify-between text-xs text-gray-300">
-                                    <span class="font-bold text-tech-accent flex items-center gap-1"><i class="fas fa-shield-alt"></i> ضمان وحماية أصلية 100%</span>
-                                    <span class="bg-tech-blue/30 text-white font-bold px-3 py-1 rounded-full border border-tech-blue/50">Top Line Mobile</span>
+                        <!-- Hero Interactive 3D Showcase Stage -->
+                        <div class="relative flex justify-center items-center py-4" id="hero3DStage">
+                            <!-- Ambient 3D Orbit Ring -->
+                            <div class="hidden sm:block absolute w-[26rem] h-[26rem] rounded-full border border-dashed border-tech-accent/25 orbit-ring-3d pointer-events-none"></div>
+                            <div class="hidden sm:block absolute w-80 h-80 rounded-full border border-tech-blue/20 pointer-events-none"></div>
+
+                            <div id="hero3DCard" class="w-full max-w-md glass-panel p-5 rounded-[2rem] border border-tech-accent/35 relative group hero-card-3d animate-float-3d">
+                                <div class="absolute inset-0 bg-gradient-to-br from-tech-accent/15 via-transparent to-tech-blue/20 rounded-[2rem] pointer-events-none"></div>
+
+                                <div class="relative rounded-2xl bg-tech-dark/80 p-4 border border-white/10 layer-float-mid overflow-hidden">
+                                    <img id="heroImage" src="https://media.miamicenters.com/uploads/2026/09/iPhone-18.webp?v=93c8ec600d19a5f01bd14a31e6bf56cd22df0f9b379d7818d846df0ef03becdb"
+                                        alt="Top Line Store iPhone" class="w-full h-72 sm:h-80 object-contain rounded-xl transition-transform duration-300 group-hover:scale-105">
+                                </div>
+
+                                <div class="mt-4 flex items-center justify-between text-xs text-gray-300 layer-float-front">
+                                    <span class="font-bold text-tech-accent flex items-center gap-1.5">
+                                        <i class="fas fa-shield-alt"></i> ضمان وحماية أصلية 100%
+                                    </span>
                                 </div>
                             </div>
                         </div>
@@ -244,23 +1233,23 @@
 
             <!-- Product Catalog Section -->
             <section id="catalog" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-24">
-                
+
                 <!-- Category Filter Pills & Controls -->
                 <div class="flex flex-col md:flex-row justify-between items-center gap-4 mb-10 border-b border-gray-800 pb-6">
                     <!-- Filter Pills -->
                     <div class="flex flex-wrap gap-2.5 justify-center md:justify-start w-full md:w-auto" id="categoryButtons">
-                        <button onclick="filterByCategory('all', this)" class="cat-btn active bg-tech-blue text-white px-5 py-2.5 rounded-xl font-bold text-xs shadow-lg shadow-tech-blue/30 transition">الكل ⚡</button>
-                        <button onclick="filterByCategory('آيفون', this)" class="cat-btn glass-panel text-gray-300 hover:text-white px-5 py-2.5 rounded-xl font-bold text-xs transition border border-gray-700/60"><i class="fab fa-apple text-tech-accent ml-1"></i> آيفون</button>
-                        <button onclick="filterByCategory('أندرويد', this)" class="cat-btn glass-panel text-gray-300 hover:text-tech-accent px-5 py-2.5 rounded-xl font-bold text-xs transition border border-gray-700/60 hover:border-tech-accent/40"><i class="fab fa-android text-emerald-400 ml-1"></i> أندرويد</button>
-                        <button onclick="filterByCategory('لابتوب', this)" class="cat-btn glass-panel text-gray-300 hover:text-white px-5 py-2.5 rounded-xl font-bold text-xs transition border border-gray-700/60">لابتوب 💻</button>
-                        <button onclick="filterByCategory('إكسسوارات', this)" class="cat-btn glass-panel text-gray-300 hover:text-white px-5 py-2.5 rounded-xl font-bold text-xs transition border border-gray-700/60">إكسسوارات 🎧</button>
-                        <button onclick="filterByCategory('العروض', this)" class="cat-btn glass-panel text-red-400 hover:text-white px-5 py-2.5 rounded-xl font-bold text-xs transition border border-red-500/40">العروض 🔥</button>
+                        <button onclick="filterByCategory('all', this)" class="cat-btn active bg-tech-blue text-white px-5 py-2.5 rounded-xl font-bold text-xs shadow-lg shadow-tech-blue/30 transition depth-pill-3d">الكل ⚡</button>
+                        <button onclick="filterByCategory('آيفون', this)" class="cat-btn glass-panel text-gray-300 hover:text-white px-5 py-2.5 rounded-xl font-bold text-xs transition border border-gray-700/60 depth-pill-3d"><i class="fab fa-apple text-tech-accent ml-1"></i> آيفون</button>
+                        <button onclick="filterByCategory('أندرويد', this)" class="cat-btn glass-panel text-gray-300 hover:text-tech-accent px-5 py-2.5 rounded-xl font-bold text-xs transition border border-gray-700/60 hover:border-tech-accent/40 depth-pill-3d"><i class="fab fa-android text-emerald-400 ml-1"></i> أندرويد</button>
+                        <button onclick="filterByCategory('لابتوب', this)" class="cat-btn glass-panel text-gray-300 hover:text-white px-5 py-2.5 rounded-xl font-bold text-xs transition border border-gray-700/60 depth-pill-3d">لابتوب 💻</button>
+                        <button onclick="filterByCategory('إكسسوارات', this)" class="cat-btn glass-panel text-gray-300 hover:text-white px-5 py-2.5 rounded-xl font-bold text-xs transition border border-gray-700/60 depth-pill-3d">إكسسوارات 🎧</button>
+                        <button onclick="filterByCategory('العروض', this)" class="cat-btn glass-panel text-red-400 hover:text-white px-5 py-2.5 rounded-xl font-bold text-xs transition border border-red-500/40 depth-pill-3d">العروض 🔥</button>
                     </div>
 
                     <!-- Sort dropdown -->
                     <div class="flex items-center space-x-3 space-x-reverse w-full md:w-auto justify-end">
                         <label for="sortBy" class="text-xs font-bold text-gray-400 whitespace-nowrap">ترتيب حسب:</label>
-                        <select id="sortBy" onchange="sortProducts()" class="bg-tech-card border border-gray-700 text-xs text-white font-medium rounded-xl py-2 px-3 focus:outline-none focus:border-tech-accent">
+                        <select id="sortBy" onchange="sortProducts()" class="bg-tech-card border border-gray-700 text-xs text-white font-medium rounded-xl py-2 px-3 focus:outline-none focus:border-tech-accent depth-pill-3d">
                             <option value="featured">الأحدث والمنتجات المميزة</option>
                             <option value="price-low">السعر: من الأقل للأعلى</option>
                             <option value="price-high">السعر: من الأعلى للأقل</option>
@@ -270,7 +1259,7 @@
                 </div>
 
                 <!-- Products Grid -->
-                <div id="productsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-7">
+                <div id="productsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-7 scene-3d">
                     <!-- Dynamic Product Cards Injected Here by JS -->
                 </div>
 
@@ -324,7 +1313,7 @@
 
             <!-- Dashboard Stats Summary Cards -->
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-8">
-                <div class="glass-panel p-5 rounded-2xl border border-gray-800 flex items-center space-x-4 space-x-reverse">
+                <div class="glass-panel p-5 rounded-2xl border border-gray-800 flex items-center space-x-4 space-x-reverse depth-pill-3d">
                     <div class="w-12 h-12 bg-emerald-500/20 text-emerald-400 rounded-xl flex items-center justify-center text-xl font-bold border border-emerald-500/30">
                         <i class="fas fa-coins"></i>
                     </div>
@@ -333,7 +1322,7 @@
                         <h4 id="statTotalSales" class="text-xl font-black text-white">0 ج.م</h4>
                     </div>
                 </div>
-                <div class="glass-panel p-5 rounded-2xl border border-gray-800 flex items-center space-x-4 space-x-reverse">
+                <div class="glass-panel p-5 rounded-2xl border border-gray-800 flex items-center space-x-4 space-x-reverse depth-pill-3d">
                     <div class="w-12 h-12 bg-tech-blue/20 text-tech-accent rounded-xl flex items-center justify-center text-xl font-bold border border-tech-blue/30">
                         <i class="fas fa-shopping-basket"></i>
                     </div>
@@ -342,7 +1331,7 @@
                         <h4 id="statTotalOrders" class="text-xl font-black text-white">0</h4>
                     </div>
                 </div>
-                <div class="glass-panel p-5 rounded-2xl border border-gray-800 flex items-center space-x-4 space-x-reverse">
+                <div class="glass-panel p-5 rounded-2xl border border-gray-800 flex items-center space-x-4 space-x-reverse depth-pill-3d">
                     <div class="w-12 h-12 bg-amber-500/20 text-amber-400 rounded-xl flex items-center justify-center text-xl font-bold border border-amber-500/30">
                         <i class="fas fa-mobile"></i>
                     </div>
@@ -351,7 +1340,7 @@
                         <h4 id="statTotalProducts" class="text-xl font-black text-white">0</h4>
                     </div>
                 </div>
-                <div class="glass-panel p-5 rounded-2xl border border-gray-800 flex items-center space-x-4 space-x-reverse">
+                <div class="glass-panel p-5 rounded-2xl border border-gray-800 flex items-center space-x-4 space-x-reverse depth-pill-3d">
                     <div class="w-12 h-12 bg-purple-500/20 text-purple-400 rounded-xl flex items-center justify-center text-xl font-bold border border-purple-500/30">
                         <i class="fas fa-users"></i>
                     </div>
@@ -409,8 +1398,6 @@
                         <div id="customBrandContainer" class="hidden">
                             <label class="block text-xs font-bold text-tech-accent mb-1">اكتب نوع / ماركة الموبايل الأندرويد يدويًا</label>
                             <input type="text" id="newCustomBrand" placeholder="مثال: Samsung Galaxy A55 أو Xiaomi Redmi Note 13..." class="w-full bg-tech-dark border border-tech-accent/60 rounded-xl p-2.5 text-xs text-white focus:outline-none">
-                        </div>
-                        <div class="grid grid-cols-3 gap-3">
                         </div>
                         <div class="grid grid-cols-3 gap-3">
                             <div>
@@ -528,23 +1515,26 @@
                 <i class="fas fa-times"></i>
             </button>
 
-            <!-- Login Form -->
+            <!-- Login Form (Phone or Admin Email + Password) -->
             <div id="loginFormContainer">
                 <div class="text-center mb-6">
                     <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-tech-blue to-tech-accent text-tech-dark text-xl font-black mx-auto flex items-center justify-center mb-2 shadow-lg">
-                        <i class="fab fa-apple"></i>
+                        <i class="fas fa-mobile-screen-button"></i>
                     </div>
                     <h3 class="text-2xl font-black text-white">تسجيل الدخول</h3>
-                    <p class="text-xs text-gray-400 mt-1">مرحباً بك مجدداً في Top Line Store</p>
+                    <p class="text-xs text-gray-400 mt-1">سجل دخولك برقم الموبايل وكلمة السر (أو حساب الإدارة)</p>
                 </div>
 
                 <form onsubmit="handleLogin(event)" class="space-y-4">
                     <div>
-                        <label class="block text-xs font-bold text-gray-300 mb-1">البريد الإلكتروني</label>
-                        <input type="email" id="loginEmail" required placeholder="name@example.com" class="w-full bg-tech-dark border border-gray-700 rounded-xl p-3 text-xs text-white focus:outline-none focus:border-tech-accent">
+                        <label class="block text-xs font-bold text-gray-300 mb-1">رقم الموبايل</label>
+                        <input type="text" id="loginIdentifier" required placeholder="010xxxxxxxx أو بريد الإدارة" class="w-full bg-tech-dark border border-gray-700 rounded-xl p-3 text-xs text-white focus:outline-none focus:border-tech-accent">
                     </div>
                     <div>
-                        <label class="block text-xs font-bold text-gray-300 mb-1">كلمة السر</label>
+                        <div class="flex items-center justify-between mb-1">
+                            <label class="block text-xs font-bold text-gray-300">كلمة السر</label>
+                            <button type="button" onclick="openForgotPasswordModal()" class="text-[11px] text-tech-accent hover:underline font-bold">نسيت كلمة السر؟</button>
+                        </div>
                         <input type="password" id="loginPassword" required placeholder="••••••••" class="w-full bg-tech-dark border border-gray-700 rounded-xl p-3 text-xs text-white focus:outline-none focus:border-tech-accent">
                     </div>
 
@@ -554,8 +1544,8 @@
                 </form>
 
                 <div class="mt-4 text-center text-xs text-gray-400">
-                    ليس لديك حساب؟ 
-                    <button onclick="toggleAuthForms('register')" class="text-tech-accent font-bold underline mr-1">إنشاء حساب جديد</button>
+                    ليس لديك حساب؟
+                    <button onclick="toggleAuthForms('register')" class="text-tech-accent font-bold underline mr-1">إنشاء حساب جديد بالرقم</button>
                 </div>
             </div>
 
@@ -563,40 +1553,136 @@
             <div id="registerFormContainer" class="hidden">
                 <div class="text-center mb-6">
                     <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-tech-blue to-tech-accent text-tech-dark text-xl font-black mx-auto flex items-center justify-center mb-2 shadow-lg">
-                        <i class="fab fa-apple"></i>
+                        <i class="fas fa-user-plus"></i>
                     </div>
-                    <h3 class="text-2xl font-black text-white">حساب جديد</h3>
-                    <p class="text-xs text-gray-400 mt-1">انضم لعملاء Top Line Store واستمتع بأقوى العروض</p>
+                    <h3 class="text-2xl font-black text-white">إنشاء حساب جديد</h3>
+                    <p class="text-xs text-gray-400 mt-1">أدخل بياناتك لإنشاء حسابك في Top Line Store</p>
                 </div>
 
-                <form onsubmit="handleRegister(event)" class="space-y-3">
+                <div id="registerError" role="alert" aria-live="polite" class="hidden mb-4 p-3 rounded-xl border border-red-500/40 bg-red-500/10 text-red-300 text-xs font-bold"></div>
+
+                <form id="registerStep1Form" onsubmit="handleRegister(event)" class="space-y-3">
                     <div>
                         <label class="block text-xs font-bold text-gray-300 mb-1">الاسم بالكامل</label>
-                        <input type="text" id="regName" required placeholder="اكتب الاسم بالكامل" class="w-full bg-tech-dark border border-gray-700 rounded-xl p-3 text-xs text-white focus:outline-none focus:border-tech-accent">
+                        <input type="text" id="regName" required maxlength="100" placeholder="اكتب الاسم بالكامل" class="w-full bg-tech-dark border border-gray-700 rounded-xl p-3 text-xs text-white focus:outline-none focus:border-tech-accent">
                     </div>
                     <div>
-                        <label class="block text-xs font-bold text-gray-300 mb-1">البريد الإلكتروني</label>
-                        <input type="email" id="regEmail" required placeholder="name@example.com" class="w-full bg-tech-dark border border-gray-700 rounded-xl p-3 text-xs text-white focus:outline-none focus:border-tech-accent">
+                        <label class="block text-xs font-bold text-gray-300 mb-1">رقم الموبايل</label>
+                        <input type="tel" id="regPhone" required maxlength="15" placeholder="010xxxxxxxx" dir="ltr" class="w-full bg-tech-dark border border-gray-700 rounded-xl p-3 text-xs text-white text-right focus:outline-none focus:border-tech-accent">
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-gray-300 mb-1">كلمة السر</label>
-                        <input type="password" id="regPassword" required placeholder="••••••••" class="w-full bg-tech-dark border border-gray-700 rounded-xl p-3 text-xs text-white focus:outline-none focus:border-tech-accent">
+                        <input type="password" id="regPassword" required minlength="6" placeholder="6 أحرف على الأقل" class="w-full bg-tech-dark border border-gray-700 rounded-xl p-3 text-xs text-white focus:outline-none focus:border-tech-accent">
                     </div>
 
-                    <button type="submit" class="w-full bg-gradient-to-r from-tech-blue to-tech-accent text-tech-dark font-black py-3.5 rounded-xl shadow-lg transition mt-2">
-                        إنشاء الحساب
+                    <div id="regRecaptchaContainer" class="flex justify-center pt-1"></div>
+                    <button id="registerSubmitBtn" type="submit" class="w-full bg-gradient-to-r from-tech-blue to-tech-accent text-tech-dark font-black py-3.5 rounded-xl shadow-lg transition mt-2">
+                        إرسال كود التحقق وإنشاء الحساب
                     </button>
                 </form>
 
+                <!-- OTP Verification Form for Registration -->
+                <form id="registerOtpForm" onsubmit="handleVerifyRegisterOtp(event)" class="hidden space-y-3">
+                    <div class="p-3 rounded-xl bg-tech-dark/90 border border-tech-accent/30 text-xs text-gray-300 space-y-1">
+                        <p class="font-bold text-tech-accent">تم إرسال كود التحقق عبر Firebase إلى:</p>
+                        <p id="regOtpTargetPhone" dir="ltr" class="font-mono text-white text-left"></p>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-300 mb-1">كود التحقق (OTP)</label>
+                        <input type="text" id="regOtpCode" required maxlength="6" inputmode="numeric" dir="ltr" placeholder="123456" class="w-full bg-tech-dark border border-gray-700 rounded-xl p-3 text-sm font-mono tracking-widest text-center text-white focus:outline-none focus:border-tech-accent">
+                    </div>
+                    <button id="regVerifyOtpBtn" type="submit" class="w-full bg-gradient-to-r from-tech-blue to-tech-accent text-tech-dark font-black py-3.5 rounded-xl shadow-lg transition">
+                        تأكيد الكود وإتمام إنشاء الحساب
+                    </button>
+                    <div class="flex items-center justify-between text-xs pt-1">
+                        <button type="button" onclick="resetRegistrationOtpStep()" class="text-gray-400 hover:text-white underline">تعديل البيانات</button>
+                        <button type="button" id="resendRegOtpBtn" onclick="resendRegistrationOtp()" class="text-tech-accent hover:underline font-bold">إعادة إرسال الكود</button>
+                    </div>
+                </form>
+
                 <div class="mt-4 text-center text-xs text-gray-400">
-                    لديك حساب بالفعل؟ 
+                    لديك حساب بالفعل؟
                     <button onclick="toggleAuthForms('login')" class="text-tech-accent font-bold underline mr-1">تسجيل الدخول</button>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- Checkout Modal -->
+    <!-- Trusted Device / Admin OTP Verification Modal -->
+    <div id="deviceOtpModal" class="fixed inset-0 bg-black/75 backdrop-blur-md z-50 flex items-center justify-center p-4 opacity-0 pointer-events-none transition-opacity duration-300">
+        <div class="glass-panel w-full max-w-md rounded-3xl overflow-hidden shadow-2xl relative p-6 sm:p-8 border border-tech-accent/40 transform scale-95 transition-transform duration-300" id="deviceOtpModalBox">
+            <button onclick="closeDeviceOtpModal()" class="absolute top-4 left-4 w-8 h-8 bg-gray-800 hover:bg-gray-700 rounded-full flex items-center justify-center text-gray-300">
+                <i class="fas fa-times"></i>
+            </button>
+            <div class="text-center mb-5">
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-purple-600 to-tech-accent text-white text-xl font-black mx-auto flex items-center justify-center mb-2 shadow-lg">
+                    <i class="fas fa-shield-halved"></i>
+                </div>
+                <h3 class="text-xl font-black text-white">تحقق الأمان لجهاز جديد</h3>
+                <p id="deviceOtpSubtitle" class="text-xs text-gray-400 mt-1">تم رصد دخول من جهاز غير موثوق. أدخل كود Firebase المرسل إلى رقمك.</p>
+            </div>
+            <div id="deviceOtpError" role="alert" class="hidden mb-3 p-3 rounded-xl border border-red-500/40 bg-red-500/10 text-red-300 text-xs font-bold"></div>
+            <form onsubmit="handleVerifyDeviceOtp(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-gray-300 mb-1">كود التحقق (6 أرقام)</label>
+                    <input type="text" id="deviceOtpCode" required maxlength="6" inputmode="numeric" dir="ltr" placeholder="••••••" class="w-full bg-tech-dark border border-gray-700 rounded-xl p-3 text-sm font-mono tracking-widest text-center text-white focus:outline-none focus:border-tech-accent">
+                </div>
+                <div id="deviceOtpRecaptchaContainer" class="flex justify-center"></div>
+                <button id="verifyDeviceOtpBtn" type="submit" class="w-full bg-gradient-to-r from-tech-blue to-tech-accent text-tech-dark font-black py-3.5 rounded-xl shadow-lg transition">
+                    تأكيد الكود وتسجيل الدخول
+                </button>
+                <div class="text-center">
+                    <button type="button" onclick="resendDeviceOtp()" class="text-xs text-tech-accent hover:underline font-bold">إعادة إرسال كود Firebase</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Forgot Password Modal via Firebase Phone OTP -->
+    <div id="forgotPasswordModal" class="fixed inset-0 bg-black/75 backdrop-blur-md z-50 flex items-center justify-center p-4 opacity-0 pointer-events-none transition-opacity duration-300">
+        <div class="glass-panel w-full max-w-md rounded-3xl overflow-hidden shadow-2xl relative p-6 sm:p-8 border border-tech-accent/40 transform scale-95 transition-transform duration-300" id="forgotPasswordModalBox">
+            <button onclick="closeForgotPasswordModal()" class="absolute top-4 left-4 w-8 h-8 bg-gray-800 hover:bg-gray-700 rounded-full flex items-center justify-center text-gray-300">
+                <i class="fas fa-times"></i>
+            </button>
+            <div class="text-center mb-5">
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-tech-blue to-tech-accent text-tech-dark text-xl font-black mx-auto flex items-center justify-center mb-2 shadow-lg">
+                    <i class="fas fa-key"></i>
+                </div>
+                <h3 class="text-xl font-black text-white">استعادة كلمة السر</h3>
+                <p class="text-xs text-gray-400 mt-1">أدخل رقم الموبايل المسجل لاستلام كود التحقق وتعيين كلمة سر جديدة</p>
+            </div>
+            <div id="forgotError" role="alert" class="hidden mb-3 p-3 rounded-xl border border-red-500/40 bg-red-500/10 text-red-300 text-xs font-bold"></div>
+
+            <!-- Step 1: Request OTP -->
+            <form id="forgotStep1Form" onsubmit="handleSendForgotOtp(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-gray-300 mb-1">رقم الموبايل المسجل</label>
+                    <input type="tel" id="forgotPhone" required maxlength="15" dir="ltr" placeholder="01097071434" class="w-full bg-tech-dark border border-gray-700 rounded-xl p-3 text-xs text-white text-right focus:outline-none focus:border-tech-accent">
+                </div>
+                <div id="forgotRecaptchaContainer" class="flex justify-center"></div>
+                <button id="sendForgotOtpBtn" type="submit" class="w-full bg-gradient-to-r from-tech-blue to-tech-accent text-tech-dark font-black py-3.5 rounded-xl shadow-lg transition">
+                    إرسال كود التحقق
+                </button>
+            </form>
+
+            <!-- Step 2: Verify OTP & Set New Password -->
+            <form id="forgotStep2Form" onsubmit="handleResetPasswordWithOtp(event)" class="hidden space-y-3">
+                <div>
+                    <label class="block text-xs font-bold text-gray-300 mb-1">كود التحقق المرسل</label>
+                    <input type="text" id="forgotOtpCode" required maxlength="6" inputmode="numeric" dir="ltr" placeholder="123456" class="w-full bg-tech-dark border border-gray-700 rounded-xl p-3 text-sm font-mono tracking-widest text-center text-white focus:outline-none focus:border-tech-accent">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-gray-300 mb-1">كلمة السر الجديدة</label>
+                    <input type="password" id="forgotNewPassword" required minlength="6" placeholder="أدخل كلمة سر جديدة (6 أحرف فأكثر)" class="w-full bg-tech-dark border border-gray-700 rounded-xl p-3 text-xs text-white focus:outline-none focus:border-tech-accent">
+                </div>
+                <button id="resetPassConfirmBtn" type="submit" class="w-full bg-gradient-to-r from-tech-blue to-tech-accent text-tech-dark font-black py-3.5 rounded-xl shadow-lg transition">
+                    تأكيد الكود وتغيير كلمة السر
+                </button>
+            </form>
+        </div>
+    </div>
+
+        <!-- Checkout Modal -->
     <div id="checkoutModal" class="fixed inset-0 bg-black/70 backdrop-blur-md z-50 flex items-center justify-center p-4 opacity-0 pointer-events-none transition-opacity duration-300">
         <div class="glass-panel w-full max-w-xl rounded-3xl overflow-hidden shadow-2xl relative p-6 sm:p-8 max-h-[90vh] overflow-y-auto border border-gray-700">
             <button onclick="closeCheckoutModal()" class="absolute top-4 left-4 w-8 h-8 bg-gray-800 hover:bg-gray-700 rounded-full flex items-center justify-center text-gray-300">
@@ -839,7 +1925,7 @@
                                 <span dir="ltr">01097071434</span>
                             </a>
                         </p>
-                        <p><i class="fas fa-envelope text-tech-accent ml-2"></i> robertromany020@gmail.com</p>
+                        <p><i class="fas fa-phone-alt text-tech-accent ml-2"></i> <span dir="ltr">01097071434</span></p>
                         <div class="flex items-center space-x-3 space-x-reverse pt-2 text-lg">
                             <a href="https://www.facebook.com/share/1ErPmoCoNw/?mibextid=wwXIfr" target="_blank" rel="noopener noreferrer" aria-label="فيسبوك توب لاين" class="w-9 h-9 rounded-xl glass-panel flex items-center justify-center text-[#1877F2] hover:bg-[#1877F2] hover:text-white transition border border-gray-700/70">
                                 <i class="fab fa-facebook-f"></i>
@@ -863,7 +1949,6 @@
 
     <!-- Javascript Core Application State & Logic -->
     <script>
-        // Initial Top Line Store Catalog Products
         const INITIAL_PRODUCTS = [
             {
                 id: 'p1',
@@ -901,7 +1986,7 @@
                 stock: 4,
                 rating: 4.9,
                 reviewsCount: 29,
-                image: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSV-KX8yzkcX3CPqzM7_PW_1U8Bq0aNc0MiagEUq7DxDA&s=10',
+                image: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSpo9RoQx-fImYoQSDMIx6Uj833QfcC1_vtUrs4C_NwsA&s=10',
                 desc: 'ميزات الذكاء الاصطناعي Galaxy AI، قلم S Pen مدمج، معالج Snapdragon 8 Gen 3 وقدرات تصوير خارقة.'
             },
             {
@@ -958,16 +2043,15 @@
             }
         ];
 
-        // Admin credentials for Top Line Store
         const DEFAULT_ADMIN = {
             id: 'usr_admin',
             name: 'أدمن توب لاين',
-            email: 'RobertRomany@gmail.com',
+            phone: '01097071434',
+            phoneVerified: true,
             password: 'Rr121131@#',
             role: 'admin'
         };
 
-        // Application State
         let state = {
             products: [],
             cart: [],
@@ -1115,13 +2199,64 @@
             }, (err) => console.error('Users snapshot error:', err));
         }
 
-        // Initialize Application
+        function init3DInteractions() {
+            const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            if (prefersReducedMotion) return;
+
+            const heroStage = document.getElementById('hero3DStage');
+            const heroCard = document.getElementById('hero3DCard');
+
+            if (heroStage && heroCard) {
+                heroStage.addEventListener('mousemove', (e) => {
+                    const rect = heroStage.getBoundingClientRect();
+                    const x = (e.clientX - rect.left) / rect.width - 0.5;
+                    const y = (e.clientY - rect.top) / rect.height - 0.5;
+                    const rotateY = x * 20;
+                    const rotateX = -y * 16;
+                    heroCard.style.animation = 'none';
+                    heroCard.style.transform = `perspective(1400px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) translateZ(16px)`;
+                });
+
+                heroStage.addEventListener('mouseleave', () => {
+                    heroCard.style.transform = '';
+                    heroCard.style.animation = '';
+                });
+            }
+        }
+
+        function attachCard3DTiltListeners() {
+            const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            if (prefersReducedMotion) return;
+
+            const cards = document.querySelectorAll('#productsGrid .card-3d');
+            cards.forEach(card => {
+                card.addEventListener('mousemove', (e) => {
+                    const rect = card.getBoundingClientRect();
+                    const relX = e.clientX - rect.left;
+                    const relY = e.clientY - rect.top;
+                    const normX = relX / rect.width - 0.5;
+                    const normY = relY / rect.height - 0.5;
+                    const rotateY = normX * 14;
+                    const rotateX = -normY * 12;
+
+                    card.style.setProperty('--mouse-x', `${relX}px`);
+                    card.style.setProperty('--mouse-y', `${relY}px`);
+                    card.style.transform = `perspective(1200px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) translateY(-8px) translateZ(10px)`;
+                });
+
+                card.addEventListener('mouseleave', () => {
+                    card.style.transform = '';
+                });
+            });
+        }
+
         window.addEventListener('DOMContentLoaded', () => {
             loadFromLocalStorage();
             renderAuthNav();
             renderProducts();
             updateCartUI();
             updateDashboardStats();
+            init3DInteractions();
             initFirebaseFirestore();
         });
 
@@ -1228,7 +2363,7 @@
                 `;
             } else {
                 container.innerHTML = `
-                    <button onclick="openAuthModal('login')" class="bg-gradient-to-r from-tech-blue to-tech-accent text-tech-dark text-xs font-black py-2.5 px-4 rounded-xl shadow-lg hover:opacity-90 transition flex items-center gap-1.5">
+                    <button onclick="openAuthModal('login')" class="bg-gradient-to-r from-tech-blue to-tech-accent text-tech-dark text-xs font-black py-2.5 px-4 rounded-xl shadow-lg hover:opacity-90 transition flex items-center gap-1.5 depth-pill-3d">
                         <i class="fas fa-user-circle"></i>
                         <span>دخول / حساب</span>
                     </button>
@@ -1239,15 +2374,15 @@
         function renderProducts() {
             const grid = document.getElementById('productsGrid');
             const emptyState = document.getElementById('emptyState');
-            
+
             let filtered = state.products.filter(p => {
-                const matchesCategory = 
+                const matchesCategory =
                     state.activeCategory === 'all' ? true :
                     state.activeCategory === 'العروض' ? (p.oldPrice && p.oldPrice > p.price) :
                     state.activeCategory === 'أندرويد' ? (p.category === 'أندرويد' || p.category === 'موبايلات') :
                     (p.category === state.activeCategory || p.material === state.activeCategory);
 
-                const matchesSearch = p.title.toLowerCase().includes(state.searchQuery.toLowerCase()) || 
+                const matchesSearch = p.title.toLowerCase().includes(state.searchQuery.toLowerCase()) ||
                                       p.desc.toLowerCase().includes(state.searchQuery.toLowerCase());
 
                 return matchesCategory && matchesSearch;
@@ -1270,11 +2405,11 @@
 
                 return `
                     <div class="glass-panel rounded-3xl border border-gray-800 shadow-xl hover:border-tech-accent/40 transition-all duration-300 flex flex-col justify-between overflow-hidden group card-3d">
-                        <div class="relative overflow-hidden bg-tech-dark/50">
-                            <img src="${product.image}" alt="${product.title}" 
+                        <div class="relative overflow-hidden bg-tech-dark/60 card-3d-inner">
+                            <img src="${product.image}" alt="${product.title}"
                                 class="w-full h-56 object-contain p-4 group-hover:scale-110 transition-transform duration-500"
                                 onerror="this.src='https://placehold.co/600x600/161F33/00F0FF?text=Top+Line+Store'">
-                            
+
                             <span class="absolute top-3 right-3 bg-tech-dark/90 backdrop-blur-md text-tech-accent text-[11px] font-bold px-3 py-1 rounded-full border border-tech-accent/30">
                                 ${product.category}
                             </span>
@@ -1286,7 +2421,7 @@
                             ` : ''}
                         </div>
 
-                        <div class="p-5 flex-grow flex flex-col justify-between space-y-4">
+                        <div class="p-5 flex-grow flex flex-col justify-between space-y-4 card-3d-inner">
                             <div>
                                 <div class="flex items-center justify-between text-xs mb-1.5">
                                     <div class="flex items-center space-x-1 space-x-reverse text-tech-gold">
@@ -1311,8 +2446,8 @@
                                 </div>
 
                                 ${product.stock > 0 ? `
-                                    <button onclick="addToCart('${product.id}')" 
-                                        class="bg-gradient-to-r from-tech-blue to-tech-accent hover:opacity-95 text-tech-dark p-3 rounded-2xl shadow-lg transition transform active:scale-95 flex items-center gap-1.5 text-xs font-black">
+                                    <button onclick="addToCart('${product.id}')"
+                                        class="bg-gradient-to-r from-tech-blue to-tech-accent hover:opacity-95 text-tech-dark p-3 rounded-2xl shadow-lg transition transform active:scale-95 flex items-center gap-1.5 text-xs font-black depth-pill-3d">
                                         <i class="fas fa-cart-plus text-sm"></i>
                                         <span>شراء</span>
                                     </button>
@@ -1326,12 +2461,14 @@
                     </div>
                 `;
             }).join('');
+
+            attachCard3DTiltListeners();
         }
 
         const HERO_IMAGES = {
             'all': 'https://media.miamicenters.com/uploads/2026/09/iPhone-18.webp?v=93c8ec600d19a5f01bd14a31e6bf56cd22df0f9b379d7818d846df0ef03becdb',
             'آيفون': 'https://media.miamicenters.com/uploads/2026/09/iPhone-18.webp?v=93c8ec600d19a5f01bd14a31e6bf56cd22df0f9b379d7818d846df0ef03becdb',
-            'أندرويد': 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSV-KX8yzkcX3CPqzM7_PW_1U8Bq0aNc0MiagEUq7DxDA&s=10',
+            'أندرويد': 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSpo9RoQx-fImYoQSDMIx6Uj833QfcC1_vtUrs4C_NwsA&s=10',
             'لابتوب': 'https://store.storeimages.cdn-apple.com/4982/as-images.apple.com/is/macbook-air-spacegray-select-20220606?wid=904&hei=840&fmt=jpeg&qlt=90&.v=1653084303665',
             'إكسسوارات': 'https://static.vecteezy.com/system/resources/thumbnails/056/654/427/small/mockup-showcases-collection-of-tech-gadgets-designed-in-isometric-view-featuring-stylish-headphones-sleek-power-bank-and-modern-smartphone-all-ready-for-branding-and-customization-photo.jpeg',
             'العروض': 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTLa1tot3Jy0th1flk7EEabgj0esgo-IJ1k4nVBWEWubQ&s=10',
@@ -1340,8 +2477,9 @@
 
         function updateHeroBannerForCategory(cat) {
             const heroImg = document.getElementById('heroImage');
-            if (!heroImg) return;
-            heroImg.src = HERO_IMAGES[cat] || HERO_IMAGES.default;
+            if (heroImg) {
+                heroImg.src = HERO_IMAGES[cat] || HERO_IMAGES.default;
+            }
         }
 
         function filterByCategory(cat, triggerEl = null) {
@@ -1457,7 +2595,7 @@
                     <div class="flex-grow">
                         <h4 class="text-xs font-bold text-white line-clamp-1">${item.title}</h4>
                         <p class="text-xs text-tech-accent font-bold mt-1">${(item.price * item.qty).toLocaleString()} ج.م</p>
-                        
+
                         <div class="flex items-center space-x-2 space-x-reverse mt-2">
                             <button onclick="updateCartQty('${item.id}', -1)" class="w-6 h-6 bg-tech-card border border-gray-700 rounded flex items-center justify-center text-xs text-white hover:bg-gray-700">-</button>
                             <span class="text-xs font-bold text-gray-200 px-1">${item.qty}</span>
@@ -1474,7 +2612,7 @@
         function toggleCartDrawer() {
             const drawer = document.getElementById('cartDrawer');
             const overlay = document.getElementById('cartOverlay');
-            
+
             const isOpen = !drawer.classList.contains('-translate-x-full');
             if (isOpen) {
                 drawer.classList.add('-translate-x-full');
@@ -1519,12 +2657,112 @@
                 window.scrollTo({ top: 0, behavior: 'smooth' });
             } else {
                 shopTab.classList.remove('hidden');
+                attachCard3DTiltListeners();
             }
         }
 
         function toggleMobileMenu() {
             const menu = document.getElementById('mobileMenu');
             menu.classList.toggle('hidden');
+        }
+
+        let authClient = null;
+        let pendingRegData = null;
+        let pendingRegConfirmation = null;
+        let pendingLoginUser = null;
+        let pendingLoginDeviceId = null;
+        let pendingLoginConfirmation = null;
+        let pendingForgotPhone = null;
+        let pendingForgotUserId = null;
+        let pendingForgotConfirmation = null;
+        let recaptchaVerifiers = {};
+
+        function getAuthInstance() {
+            if (authClient) return authClient;
+            if (typeof firebase !== 'undefined') {
+                const app = firebase.apps.length ? firebase.app() : firebase.initializeApp(firebaseConfig);
+                if (typeof app.auth === 'function') {
+                    authClient = app.auth();
+                    authClient.languageCode = 'ar';
+                }
+            }
+            return authClient;
+        }
+
+        function getOrCreateDeviceId() {
+            let devId = localStorage.getItem('topline_device_id');
+            if (!devId) {
+                devId = 'dev_' + Date.now() + '_' + Math.random().toString(36).slice(2, 10);
+                localStorage.setItem('topline_device_id', devId);
+            }
+            return devId;
+        }
+
+        function isDeviceTrustedForUser(user) {
+            if (!user) return false;
+            const devId = getOrCreateDeviceId();
+            const trustedList = Array.isArray(user.trustedDevices) ? user.trustedDevices : [];
+            return trustedList.includes(devId);
+        }
+
+        function markDeviceTrustedForUser(user) {
+            if (!user) return user;
+            const devId = getOrCreateDeviceId();
+            const trustedList = Array.isArray(user.trustedDevices) ? [...user.trustedDevices] : [];
+            if (!trustedList.includes(devId)) {
+                trustedList.push(devId);
+            }
+            user.trustedDevices = trustedList;
+            const idx = state.users.findIndex(u => u.id === user.id);
+            if (idx > -1) {
+                state.users[idx] = { ...state.users[idx], trustedDevices: trustedList };
+            }
+            syncUserToCloud(user);
+            return user;
+        }
+
+        function toInternationalEgyptPhone(localPhone) {
+            const cleaned = normalizePhoneNumber(localPhone);
+            if (cleaned.startsWith('0') && cleaned.length === 11) {
+                return '+2' + cleaned;
+            }
+            if (localPhone && localPhone.trim().startsWith('+')) {
+                return localPhone.trim();
+            }
+            return '+20' + cleaned;
+        }
+
+        function setupRecaptcha(containerId, keyName) {
+            const auth = getAuthInstance();
+            const container = document.getElementById(containerId);
+            if (!auth || !container || typeof firebase.auth.RecaptchaVerifier !== 'function') return null;
+
+            if (recaptchaVerifiers[keyName]) {
+                try {
+                    recaptchaVerifiers[keyName].clear();
+                } catch (_) {}
+                recaptchaVerifiers[keyName] = null;
+            }
+            container.innerHTML = '';
+
+            const verifier = new firebase.auth.RecaptchaVerifier(containerId, {
+                size: 'invisible'
+            }, auth);
+            recaptchaVerifiers[keyName] = verifier;
+            return verifier;
+        }
+
+        async function sendFirebasePhoneOtp(phone, containerId, keyName) {
+            const auth = getAuthInstance();
+            if (!auth) {
+                throw new Error('Firebase Phone Auth غير مهيأ. تأكد من تفعيل Phone Authentication في Firebase Console.');
+            }
+            const intlPhone = toInternationalEgyptPhone(phone);
+            const verifier = setupRecaptcha(containerId, keyName);
+            if (!verifier) {
+                throw new Error('تعذر تهيئة التحقق الأمني reCAPTCHA من Firebase.');
+            }
+            return await auth.signInWithPhoneNumber(intlPhone, verifier);
         }
 
         function openAuthModal(mode = 'login') {
@@ -1542,10 +2780,53 @@
             modalBox.classList.add('scale-95');
         }
 
+        function normalizePhoneNumber(rawPhone) {
+            const digits = (rawPhone || '').replace(/[^0-9]/g, '');
+            if (digits.startsWith('20') && digits.length >= 12) {
+                return '0' + digits.slice(2);
+            }
+            return digits;
+        }
+
+        function showRegistrationError(message) {
+            const box = document.getElementById('registerError');
+            if (!box) return;
+            box.textContent = message;
+            box.classList.remove('hidden');
+        }
+
+        function clearRegistrationError() {
+            const box = document.getElementById('registerError');
+            if (!box) return;
+            box.textContent = '';
+            box.classList.add('hidden');
+        }
+
+        function getRegistrationErrorMessage(error) {
+            const code = error && error.code ? error.code : '';
+            if (code.includes('permission-denied')) return 'تعذر إنشاء الحساب بسبب صلاحيات قاعدة البيانات. يرجى التواصل مع إدارة المتجر.';
+            if (code.includes('invalid-phone-number')) return 'رقم الموبايل غير صالح لإرسال كود التحقق عبر Firebase.';
+            if (code.includes('too-many-requests')) return 'تم إرسال طلبات تحقق كثيرة مؤقتًا. انتظر قليلًا ثم أعد المحاولة.';
+            if (code.includes('captcha-check-failed') || code.includes('auth/')) return 'تعذر إرسال كود التحقق من Firebase. تحقق من تفعيل Phone Auth والنطاقات المسموحة.';
+            if (code.includes('unavailable') || code.includes('network')) return 'تعذر الاتصال بالخادم. تحقق من الإنترنت وحاول مرة أخرى.';
+            if (code.includes('already-exists')) return 'رقم الموبايل مسجل بالفعل. سجل الدخول بدلاً من إنشاء حساب جديد.';
+            return (error && error.message) ? error.message : 'حدث خطأ أثناء إنشاء الحساب. لم يتم إكمال التسجيل، حاول مرة أخرى.';
+        }
+
+        function resetRegistrationOtpStep() {
+            pendingRegData = null;
+            pendingRegConfirmation = null;
+            document.getElementById('registerOtpForm').classList.add('hidden');
+            document.getElementById('registerStep1Form').classList.remove('hidden');
+            clearRegistrationError();
+        }
+
         function toggleAuthForms(mode) {
             const loginForm = document.getElementById('loginFormContainer');
             const regForm = document.getElementById('registerFormContainer');
             if (mode === 'register') {
+                clearRegistrationError();
+                resetRegistrationOtpStep();
                 loginForm.classList.add('hidden');
                 regForm.classList.remove('hidden');
             } else {
@@ -1554,61 +2835,385 @@
             }
         }
 
-        function handleLogin(e) {
-            e.preventDefault();
-            const email = document.getElementById('loginEmail').value.trim();
-            const pass = document.getElementById('loginPassword').value;
-
-            const foundUser = state.users.find(u => u.email.toLowerCase() === email.toLowerCase() && u.password === pass);
-
-            if (foundUser) {
-                localStorage.removeItem('topline_cart_guest');
-                state.currentUser = foundUser;
-                localStorage.setItem('topline_session', JSON.stringify(foundUser));
-                loadCurrentUserCart();
-                saveStateToLocalStorage();
-                renderAuthNav();
-                updateCartUI();
-                closeAuthModal();
-                showToast(`أهلاً بك مجدداً يا ${foundUser.name}`);
-                if (foundUser.role === 'admin') {
-                    switchTab('admin');
-                }
-            } else {
-                showToast("البريد الإلكتروني أو كلمة السر غير صحيحة", "error");
-            }
-        }
-
-        function handleRegister(e) {
-            e.preventDefault();
-            const name = document.getElementById('regName').value.trim();
-            const email = document.getElementById('regEmail').value.trim();
-            const pass = document.getElementById('regPassword').value;
-
-            if (state.users.some(u => u.email.toLowerCase() === email.toLowerCase())) {
-                showToast("هذا البريد مسجل بالفعل، يرجى تسجيل الدخول", "error");
-                return;
-            }
-
-            const newUser = {
-                id: 'usr_' + Date.now(),
-                name,
-                email,
-                password: pass,
-                role: 'customer'
-            };
-
+        function completeUserLoginSession(user) {
             localStorage.removeItem('topline_cart_guest');
-            state.users.push(newUser);
-            syncUserToCloud(newUser);
-            state.currentUser = newUser;
-            state.cart = [];
-
+            state.currentUser = user;
+            localStorage.setItem('topline_session', JSON.stringify(user));
+            loadCurrentUserCart();
             saveStateToLocalStorage();
             renderAuthNav();
             updateCartUI();
             closeAuthModal();
-            showToast("تم إنشاء حسابك بنجاح في Top Line Store");
+            showToast(`أهلاً بك مجدداً يا ${user.name}`);
+            if (user.role === 'admin') {
+                switchTab('admin');
+            }
+        }
+
+        function openDeviceOtpModal(subtitleText) {
+            const modal = document.getElementById('deviceOtpModal');
+            const modalBox = document.getElementById('deviceOtpModalBox');
+            const errBox = document.getElementById('deviceOtpError');
+            const subEl = document.getElementById('deviceOtpSubtitle');
+            if (errBox) {
+                errBox.textContent = '';
+                errBox.classList.add('hidden');
+            }
+            if (subEl && subtitleText) {
+                subEl.textContent = subtitleText;
+            }
+            document.getElementById('deviceOtpCode').value = '';
+            modal.classList.remove('opacity-0', 'pointer-events-none');
+            modalBox.classList.remove('scale-95');
+        }
+
+        function closeDeviceOtpModal() {
+            const modal = document.getElementById('deviceOtpModal');
+            const modalBox = document.getElementById('deviceOtpModalBox');
+            modal.classList.add('opacity-0', 'pointer-events-none');
+            modalBox.classList.add('scale-95');
+            pendingLoginUser = null;
+            pendingLoginDeviceId = null;
+            pendingLoginConfirmation = null;
+        }
+
+        async function resendDeviceOtp() {
+            const errBox = document.getElementById('deviceOtpError');
+            if (!pendingLoginUser) return;
+            const targetPhone = pendingLoginUser.phone || '01097071434';
+            try {
+                pendingLoginConfirmation = await sendFirebasePhoneOtp(targetPhone, 'deviceOtpRecaptchaContainer', 'deviceOtp');
+                if (errBox) errBox.classList.add('hidden');
+                showToast('تم إعادة إرسال كود التحقق عبر Firebase');
+            } catch (err) {
+                if (errBox) {
+                    errBox.textContent = getRegistrationErrorMessage(err);
+                    errBox.classList.remove('hidden');
+                }
+            }
+        }
+
+        async function handleVerifyDeviceOtp(e) {
+            e.preventDefault();
+            const errBox = document.getElementById('deviceOtpError');
+            const btn = document.getElementById('verifyDeviceOtpBtn');
+            const code = document.getElementById('deviceOtpCode').value.trim();
+
+            if (!pendingLoginConfirmation || !pendingLoginUser) {
+                if (errBox) {
+                    errBox.textContent = 'انتهت جلسة التحقق. أعد تسجيل الدخول وطلب الكود.';
+                    errBox.classList.remove('hidden');
+                }
+                return;
+            }
+
+            btn.disabled = true;
+            btn.textContent = 'جاري التحقق من الكود...';
+
+            try {
+                await pendingLoginConfirmation.confirm(code);
+                const verifiedUser = markDeviceTrustedForUser(pendingLoginUser);
+                const loggedUser = { ...verifiedUser };
+                closeDeviceOtpModal();
+                completeUserLoginSession(loggedUser);
+            } catch (err) {
+                if (errBox) {
+                    errBox.textContent = 'كود التحقق غير صحيح أو منتهي الصلاحية. حاول مرة أخرى.';
+                    errBox.classList.remove('hidden');
+                }
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'تأكيد الكود وتسجيل الدخول';
+            }
+        }
+
+        async function handleLogin(e) {
+            e.preventDefault();
+            const rawIdentifier = document.getElementById('loginIdentifier').value.trim();
+            const normalizedPhone = normalizePhoneNumber(rawIdentifier);
+            const pass = document.getElementById('loginPassword').value;
+
+            const foundUser = state.users.find(u => {
+                const emailMatch = u.email && u.email.toLowerCase() === rawIdentifier.toLowerCase();
+                const phoneMatch = u.phone && (u.phone === rawIdentifier || (normalizedPhone && normalizePhoneNumber(u.phone) === normalizedPhone));
+                return (emailMatch || phoneMatch) && u.password === pass;
+            });
+
+            if (!foundUser) {
+                showToast("رقم الموبايل أو كلمة السر غير صحيحة", "error");
+                return;
+            }
+
+            // Admin requires Firebase OTP every time logging in from a new/unfamiliar device
+            if (foundUser.role === 'admin' && !isDeviceTrustedForUser(foundUser)) {
+                const adminPhone = foundUser.phone || '01097071434';
+                try {
+                    pendingLoginUser = foundUser;
+                    pendingLoginDeviceId = getOrCreateDeviceId();
+                    pendingLoginConfirmation = await sendFirebasePhoneOtp(adminPhone, 'deviceOtpRecaptchaContainer', 'deviceOtp');
+                    openDeviceOtpModal(`دخول الأدمن من جهاز جديد: تم إرسال كود Firebase إلى ${adminPhone}`);
+                } catch (err) {
+                    pendingLoginUser = null;
+                    pendingLoginConfirmation = null;
+                    showToast(getRegistrationErrorMessage(err), "error");
+                }
+                return;
+            }
+
+            completeUserLoginSession(foundUser);
+        }
+
+        async function handleRegister(e) {
+            e.preventDefault();
+            clearRegistrationError();
+
+            const name = document.getElementById('regName').value.trim();
+            const phone = normalizePhoneNumber(document.getElementById('regPhone').value.trim());
+            const password = document.getElementById('regPassword').value;
+            const submitBtn = document.getElementById('registerSubmitBtn');
+
+            if (name.length < 2) {
+                showRegistrationError('يرجى إدخال الاسم بالكامل بشكل صحيح.');
+                return;
+            }
+            if (!/^01[0125][0-9]{8}$/.test(phone)) {
+                showRegistrationError('رقم الموبايل غير صحيح. أدخل رقمًا مصريًا مكونًا من 11 رقمًا.');
+                return;
+            }
+            if (password.length < 6) {
+                showRegistrationError('كلمة السر يجب ألا تقل عن 6 أحرف.');
+                return;
+            }
+            if (state.users.some(u => u.phone && normalizePhoneNumber(u.phone) === phone)) {
+                showRegistrationError('رقم الموبايل مسجل بالفعل. يرجى تسجيل الدخول.');
+                return;
+            }
+            if (!firestoreReady || !db) {
+                showRegistrationError('الخادم غير متاح حاليًا، لم يتم إنشاء الحساب. تحقق من الاتصال وحاول مرة أخرى.');
+                return;
+            }
+
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'جاري إرسال كود Firebase...';
+
+            try {
+                const existing = await db.collection('users')
+                    .where('phone', '==', phone)
+                    .limit(1)
+                    .get();
+
+                if (!existing.empty) {
+                    showRegistrationError('رقم الموبايل مسجل بالفعل. يرجى تسجيل الدخول.');
+                    return;
+                }
+
+                // Send Firebase Phone OTP once during account creation
+                pendingRegData = { name, phone, password };
+                pendingRegConfirmation = await sendFirebasePhoneOtp(phone, 'regRecaptchaContainer', 'register');
+
+                document.getElementById('regOtpTargetPhone').textContent = toInternationalEgyptPhone(phone);
+                document.getElementById('regOtpCode').value = '';
+                document.getElementById('registerStep1Form').classList.add('hidden');
+                document.getElementById('registerOtpForm').classList.remove('hidden');
+                showToast('تم إرسال كود التحقق إلى رقم الموبايل');
+            } catch (error) {
+                console.error('Registration OTP send error:', error);
+                showRegistrationError(getRegistrationErrorMessage(error));
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'إرسال كود التحقق وإنشاء الحساب';
+            }
+        }
+
+        async function resendRegistrationOtp() {
+            if (!pendingRegData) return;
+            clearRegistrationError();
+            try {
+                pendingRegConfirmation = await sendFirebasePhoneOtp(pendingRegData.phone, 'regRecaptchaContainer', 'register');
+                showToast('تم إعادة إرسال كود التحقق');
+            } catch (error) {
+                showRegistrationError(getRegistrationErrorMessage(error));
+            }
+        }
+
+        async function handleVerifyRegisterOtp(e) {
+            e.preventDefault();
+            clearRegistrationError();
+            const otpCode = document.getElementById('regOtpCode').value.trim();
+            const verifyBtn = document.getElementById('regVerifyOtpBtn');
+
+            if (!pendingRegData || !pendingRegConfirmation) {
+                showRegistrationError('انتهت جلسة التحقق. أعد إدخال البيانات لإرسال كود جديد.');
+                resetRegistrationOtpStep();
+                return;
+            }
+
+            verifyBtn.disabled = true;
+            verifyBtn.textContent = 'جاري تأكيد الكود...';
+
+            try {
+                await pendingRegConfirmation.confirm(otpCode);
+
+                const newUser = {
+                    id: 'usr_' + Date.now(),
+                    name: pendingRegData.name,
+                    phone: pendingRegData.phone,
+                    email: `${pendingRegData.phone}@phone.topline.local`,
+                    password: pendingRegData.password,
+                    role: 'customer',
+                    phoneVerified: true,
+                    trustedDevices: [getOrCreateDeviceId()],
+                    createdAt: new Date().toISOString()
+                };
+
+                await db.collection('users').doc(String(newUser.id)).set(newUser);
+
+                state.users.push(newUser);
+                try {
+                    saveStateToLocalStorage();
+                } catch (storageError) {
+                    console.warn('Local cache save failed after cloud registration:', storageError);
+                }
+
+                pendingRegData = null;
+                pendingRegConfirmation = null;
+                document.getElementById('registerStep1Form').reset();
+                document.getElementById('registerOtpForm').reset();
+                resetRegistrationOtpStep();
+                renderAdminUsers();
+                updateDashboardStats();
+                closeAuthModal();
+                completeUserLoginSession(newUser);
+                showToast('تم تأكيد الكود وإنشاء حسابك بنجاح في Top Line Store');
+            } catch (error) {
+                console.error('Register OTP confirm error:', error);
+                showRegistrationError('كود التحقق غير صحيح أو منتهي الصلاحية. تحقق من الكود وحاول مرة أخرى.');
+            } finally {
+                verifyBtn.disabled = false;
+                verifyBtn.textContent = 'تأكيد الكود وإتمام إنشاء الحساب';
+            }
+        }
+
+        function openForgotPasswordModal() {
+            closeAuthModal();
+            const modal = document.getElementById('forgotPasswordModal');
+            const modalBox = document.getElementById('forgotPasswordModalBox');
+            const errBox = document.getElementById('forgotError');
+            if (errBox) {
+                errBox.textContent = '';
+                errBox.classList.add('hidden');
+            }
+            document.getElementById('forgotStep1Form').classList.remove('hidden');
+            document.getElementById('forgotStep2Form').classList.add('hidden');
+            document.getElementById('forgotStep1Form').reset();
+            document.getElementById('forgotStep2Form').reset();
+            pendingForgotPhone = null;
+            pendingForgotUserId = null;
+            pendingForgotConfirmation = null;
+            modal.classList.remove('opacity-0', 'pointer-events-none');
+            modalBox.classList.remove('scale-95');
+        }
+
+        function closeForgotPasswordModal() {
+            const modal = document.getElementById('forgotPasswordModal');
+            const modalBox = document.getElementById('forgotPasswordModalBox');
+            modal.classList.add('opacity-0', 'pointer-events-none');
+            modalBox.classList.add('scale-95');
+        }
+
+        async function handleSendForgotOtp(e) {
+            e.preventDefault();
+            const errBox = document.getElementById('forgotError');
+            const btn = document.getElementById('sendForgotOtpBtn');
+            const phone = normalizePhoneNumber(document.getElementById('forgotPhone').value.trim());
+
+            if (errBox) {
+                errBox.textContent = '';
+                errBox.classList.add('hidden');
+            }
+
+            const matchedUser = state.users.find(u => u.phone && normalizePhoneNumber(u.phone) === phone);
+            if (!matchedUser) {
+                if (errBox) {
+                    errBox.textContent = 'رقم الموبايل غير مسجل في أي حساب.';
+                    errBox.classList.remove('hidden');
+                }
+                return;
+            }
+
+            btn.disabled = true;
+            btn.textContent = 'جاري إرسال الكود...';
+
+            try {
+                pendingForgotPhone = phone;
+                pendingForgotUserId = matchedUser.id;
+                pendingForgotConfirmation = await sendFirebasePhoneOtp(phone, 'forgotRecaptchaContainer', 'forgot');
+
+                document.getElementById('forgotStep1Form').classList.add('hidden');
+                document.getElementById('forgotStep2Form').classList.remove('hidden');
+                showToast('تم إرسال كود استعادة كلمة السر عبر Firebase');
+            } catch (err) {
+                if (errBox) {
+                    errBox.textContent = getRegistrationErrorMessage(err);
+                    errBox.classList.remove('hidden');
+                }
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'إرسال كود التحقق';
+            }
+        }
+
+        async function handleResetPasswordWithOtp(e) {
+            e.preventDefault();
+            const errBox = document.getElementById('forgotError');
+            const btn = document.getElementById('resetPassConfirmBtn');
+            const otpCode = document.getElementById('forgotOtpCode').value.trim();
+            const newPass = document.getElementById('forgotNewPassword').value;
+
+            if (newPass.length < 6) {
+                if (errBox) {
+                    errBox.textContent = 'كلمة السر الجديدة يجب ألا تقل عن 6 أحرف.';
+                    errBox.classList.remove('hidden');
+                }
+                return;
+            }
+
+            if (!pendingForgotConfirmation || !pendingForgotUserId) {
+                if (errBox) {
+                    errBox.textContent = 'انتهت جلسة التحقق. أعد إدخال رقم الموبايل.';
+                    errBox.classList.remove('hidden');
+                }
+                return;
+            }
+
+            btn.disabled = true;
+            btn.textContent = 'جاري تأكيد الكود وتحديث كلمة السر...';
+
+            try {
+                await pendingForgotConfirmation.confirm(otpCode);
+
+                const idx = state.users.findIndex(u => u.id === pendingForgotUserId);
+                if (idx > -1) {
+                    state.users[idx] = {
+                        ...state.users[idx],
+                        password: newPass
+                    };
+                    saveStateToLocalStorage();
+                    syncUserToCloud(state.users[idx]);
+                }
+
+                closeForgotPasswordModal();
+                showToast('تم تأكيد الكود وتغيير كلمة السر بنجاح. يمكنك تسجيل الدخول الآن.');
+                openAuthModal('login');
+            } catch (err) {
+                if (errBox) {
+                    errBox.textContent = 'كود التحقق غير صحيح أو منتهي الصلاحية.';
+                    errBox.classList.remove('hidden');
+                }
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'تأكيد الكود وتغيير كلمة السر';
+            }
         }
 
         function handleLogout() {
@@ -1885,7 +3490,6 @@
 
             state.products[idx] = updatedProd;
 
-            // Keep any items currently in cart in sync with updated product info & stock
             state.cart = state.cart.map(item => {
                 if (item.id === prodId) {
                     const cappedQty = stock > 0 ? Math.min(item.qty, stock) : 0;
@@ -1920,7 +3524,7 @@
             if (!user) return;
 
             user.role = user.role === 'admin' ? 'customer' : 'admin';
-            
+
             if (state.currentUser && state.currentUser.id === userId) {
                 state.currentUser.role = user.role;
             }
@@ -2116,62 +3720,19 @@
                     badgeClass: 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30',
                     bannerClass: 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300',
                     icon: 'fa-circle-check',
-                    headline: 'تم التسليم والاستلام بنجاح',
-                    description: 'تم استلام أجهزتك بنجاح. نتمنى لك تجربة ممتازة مع Top Line Store!'
+                    headline: 'تم توصيل الطلب بنجاح',
+                    description: 'تم تسليم طلبك. نتمنى لك تجربة رائعة مع Top Line Store!'
                 };
             }
             return {
                 step: 1,
                 isCancelled: false,
-                badgeClass: 'bg-amber-500/20 text-amber-400 border border-amber-500/30',
-                bannerClass: 'bg-amber-500/10 border-amber-500/30 text-amber-300',
-                icon: 'fa-mobile font-bold',
-                headline: 'طلبك قيد التجهيز والفحص',
-                description: 'جاري فحص وتجهيز أجهزتك والتأكد من الضمان قبل الشحن.'
+                badgeClass: 'bg-amber-500/20 text-amber-300 border border-amber-500/30',
+                bannerClass: 'bg-amber-500/10 border-amber-500/30 text-amber-200',
+                icon: 'fa-box-open',
+                headline: 'جاري تجهيز وفحص الأجهزة',
+                description: 'تم استلام طلبك بنجاح وجاري تجهيزه وتغليفه للشحن.'
             };
-        }
-
-        function restoreOrderItemsToStock(order) {
-            if (!order || !order.stockDeducted || order.stockRestored) return;
-            (order.items || []).forEach(item => {
-                const prod = state.products.find(p => p.id === item.id);
-                if (prod) {
-                    const qtyToRestore = item.qty || 1;
-                    prod.stock = (prod.stock || 0) + qtyToRestore;
-                }
-            });
-            order.stockRestored = true;
-            order.stockDeducted = false;
-        }
-
-        function cancelCustomerOrder(orderId) {
-            const order = state.orders.find(o => o.id === orderId);
-            if (!order) return;
-
-            if (order.status === 'تم الشحن' || order.status === 'تم التوصيل') {
-                showToast("لا يمكن إلغاء الطلب بعد دخوله مرحلة الشحن أو الاستلام", "error");
-                renderCustomerOrders();
-                return;
-            }
-
-            if (order.status === 'ملغي') {
-                showToast("هذا الطلب ملغي بالفعل", "info");
-                return;
-            }
-
-            if (!confirm(`هل أنت متأكد من إلغاء طلب الأجهزة #${order.id}؟`)) return;
-
-            order.status = 'ملغي';
-            restoreOrderItemsToStock(order);
-            saveStateToLocalStorage();
-            syncOrderToCloud(order);
-            (order.items || []).forEach(item => { const p = state.products.find(pr => pr.id === item.id); if (p) syncProductToCloud(p); });
-            renderProducts();
-            renderAdminInventory();
-            renderAdminOrders();
-            renderCustomerOrders();
-            updateDashboardStats();
-            showToast(`تم إلغاء الطلب #${order.id} وإعادة الأجهزة للمخزون`);
         }
 
         function renderCustomerOrders() {
@@ -2181,160 +3742,196 @@
             if (!state.currentUser) {
                 container.innerHTML = `
                     <div class="glass-panel p-10 rounded-3xl border border-gray-800 text-center space-y-3">
-                        <p class="font-bold text-white">يرجى تسجيل الدخول لعرض قائمة طلباتك</p>
-                        <button onclick="openAuthModal('login')" class="bg-gradient-to-r from-tech-blue to-tech-accent text-tech-dark text-xs font-black px-6 py-2.5 rounded-xl">تسجيل الدخول</button>
+                        <i class="fas fa-user-lock text-4xl text-tech-accent/40"></i>
+                        <p class="font-bold text-gray-200">يرجى تسجيل الدخول لعرض طلباتك</p>
                     </div>
                 `;
                 return;
             }
 
             const myOrders = state.orders.filter(o =>
-                (state.currentUser.id && o.userId === state.currentUser.id) ||
-                (state.currentUser.email && o.userEmail && o.userEmail.toLowerCase() === state.currentUser.email.toLowerCase()) ||
+                (o.userId && o.userId === state.currentUser.id) ||
+                (o.userEmail && state.currentUser.email && o.userEmail.toLowerCase() === state.currentUser.email.toLowerCase()) ||
                 (!o.userId && !o.userEmail && o.customerName === state.currentUser.name)
             );
 
             if (myOrders.length === 0) {
                 container.innerHTML = `
-                    <div class="glass-panel p-12 rounded-3xl border border-gray-800 text-center space-y-3">
-                        <i class="fas fa-shopping-bag text-5xl text-tech-accent/30"></i>
-                        <h3 class="text-lg font-bold text-white">لا توجد طلبات أجهزة مسجلة بحسابك بعد</h3>
-                        <p class="text-xs text-gray-400">تصفح تشكيلة الآيفون واللابتوبات وأكمل أول طلب لك.</p>
-                        <button onclick="switchTab('shop')" class="bg-gradient-to-r from-tech-blue to-tech-accent text-tech-dark text-xs font-black px-6 py-2.5 rounded-xl">تصفح المتجر</button>
+                    <div class="glass-panel p-12 rounded-3xl border border-gray-800 text-center space-y-4">
+                        <i class="fas fa-box-open text-5xl text-tech-accent/30"></i>
+                        <h3 class="text-lg font-bold text-white">لا توجد طلبات مسجلة لحسابك حتى الآن</h3>
+                        <p class="text-xs text-gray-400">ابدأ بإضافة أجهزتك المفضلة إلى السلة وأتمم طلبك لمتابعة حالة الشحن هنا.</p>
+                        <button onclick="switchTab('shop')" class="bg-gradient-to-r from-tech-blue to-tech-accent text-tech-dark font-black text-xs px-6 py-3 rounded-xl shadow-lg hover:opacity-95 transition">
+                            تصفح المنتجات الآن
+                        </button>
                     </div>
                 `;
                 return;
             }
 
             container.innerHTML = myOrders.map(order => {
-                const info = getOrderStageInfo(order.status);
+                const stage = getOrderStageInfo(order.status);
+                const steps = [
+                    { num: 1, label: 'قيد التجهيز', icon: 'fa-box' },
+                    { num: 2, label: 'تم الشحن', icon: 'fa-truck' },
+                    { num: 3, label: 'تم التوصيل', icon: 'fa-check-double' }
+                ];
+
                 return `
                     <div class="glass-panel p-6 rounded-3xl border border-gray-800 shadow-xl space-y-5">
                         <div class="flex flex-wrap justify-between items-center gap-3 border-b border-gray-800 pb-4">
                             <div>
                                 <div class="flex items-center gap-2">
-                                    <span class="font-black text-white text-base">طلب #${order.id}</span>
-                                    <span class="px-3 py-1 rounded-full text-xs font-bold ${info.badgeClass}">${order.status}</span>
+                                    <span class="font-mono font-black text-base text-tech-accent">#${order.id}</span>
+                                    <span class="text-xs text-gray-500">• ${order.date}</span>
                                 </div>
-                                <p class="text-xs text-gray-400 mt-1">${order.date} | العنوان: ${order.address}</p>
-                                ${order.referredSales ? `<p class="text-xs text-tech-accent font-bold mt-1">السيلز المرشِّح (Referred Sales): ${order.referredSales}</p>` : ''}
+                                <p class="text-xs text-gray-400 mt-1">
+                                    <i class="fas fa-map-marker-alt text-tech-accent ml-1"></i> ${order.address} (${order.phone})
+                                </p>
+                                ${order.referredSales ? `<p class="text-xs text-tech-accent font-bold mt-1"><i class="fas fa-user-tie ml-1"></i> السيلز المرشِّح: ${order.referredSales}</p>` : ''}
                             </div>
-                            <div class="text-left">
-                                <span class="text-xs text-gray-400 block">إجمالي المبلغ</span>
-                                <span class="font-black text-lg text-tech-accent">${order.totalAmount.toLocaleString()} ج.م</span>
+                            <span class="px-3.5 py-1.5 rounded-full text-xs font-black ${stage.badgeClass}">
+                                ${order.status}
+                            </span>
+                        </div>
+
+                        <div class="p-3.5 rounded-2xl border flex items-center gap-3 text-xs ${stage.bannerClass}">
+                            <i class="fas ${stage.icon} text-lg"></i>
+                            <div>
+                                <p class="font-bold">${stage.headline}</p>
+                                <p class="text-[11px] opacity-85 mt-0.5">${stage.description}</p>
                             </div>
                         </div>
 
-                        <div class="p-4 rounded-2xl border flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${info.bannerClass}">
-                            <div class="flex items-start sm:items-center gap-3">
-                                <div class="w-10 h-10 rounded-xl bg-tech-dark/80 flex items-center justify-center text-lg shrink-0 border border-gray-700">
-                                    <i class="fas ${info.icon}"></i>
-                                </div>
-                                <div>
-                                    <p class="font-black text-sm">${info.headline}</p>
-                                    <p class="text-xs opacity-90 mt-0.5">${info.description}</p>
-                                </div>
-                            </div>
-
-                            ${order.status === 'قيد التجهيز' ? `
-                                <button onclick="cancelCustomerOrder('${order.id}')" class="bg-red-600 hover:bg-red-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow transition shrink-0">
-                                    <i class="fas fa-times-circle ml-1"></i> إلغاء الطلب
-                                </button>
-                            ` : (order.status === 'تم الشحن' || order.status === 'تم التوصيل') ? `
-                                <span class="text-[11px] font-bold px-3 py-1.5 rounded-xl bg-tech-dark/60 border border-gray-700 shrink-0">
-                                    غير قابل للإلغاء بعد الشحن
-                                </span>
-                            ` : ''}
-                        </div>
-
-                        ${info.isCancelled ? `
-                            <div class="p-2.5 rounded-xl border border-red-500/30 bg-red-500/10 text-red-400 text-center text-xs font-bold">
-                                تم إلغاء هذا الطلب
-                            </div>
-                        ` : `
-                            <div class="grid grid-cols-3 gap-2 text-center text-xs pt-1">
-                                <div class="p-2.5 rounded-xl border ${info.step >= 1 ? 'bg-amber-500/20 border-amber-500/40 text-amber-300 font-bold' : 'bg-tech-dark border-gray-800 text-gray-500'}">
-                                    1. قيد التجهيز
-                                </div>
-                                <div class="p-2.5 rounded-xl border ${info.step >= 2 ? 'bg-tech-blue/20 border-tech-blue/40 text-tech-accent font-bold' : 'bg-tech-dark border-gray-800 text-gray-500'}">
-                                    2. في الشحن والتوصيل
-                                </div>
-                                <div class="p-2.5 rounded-xl border ${info.step >= 3 ? 'bg-emerald-500/20 border-emerald-500/40 text-emerald-300 font-bold' : 'bg-tech-dark border-gray-800 text-gray-500'}">
-                                    3. تم الاستلام
-                                </div>
+                        ${stage.isCancelled ? '' : `
+                            <div class="grid grid-cols-3 gap-2 pt-1">
+                                ${steps.map(s => {
+                                    const active = stage.step >= s.num;
+                                    return `
+                                        <div class="flex flex-col items-center text-center p-2.5 rounded-2xl border ${
+                                            active ? 'bg-tech-blue/15 border-tech-accent/40 text-tech-accent' : 'bg-tech-dark/60 border-gray-800 text-gray-500'
+                                        }">
+                                            <div class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold mb-1 ${
+                                                active ? 'bg-gradient-to-r from-tech-blue to-tech-accent text-tech-dark' : 'bg-gray-800 text-gray-500'
+                                            }">
+                                                <i class="fas ${s.icon}"></i>
+                                            </div>
+                                            <span class="text-[11px] font-bold">${s.label}</span>
+                                        </div>
+                                    `;
+                                }).join('')}
                             </div>
                         `}
 
-                        <div class="bg-tech-dark p-3.5 rounded-2xl border border-gray-800 text-xs space-y-1.5">
-                            <p class="font-bold text-tech-accent mb-1">الأجهزة المطلوبة:</p>
-                            ${(order.items || []).map(item => `
+                        <div class="bg-tech-dark/90 p-4 rounded-2xl border border-gray-800 space-y-2 text-xs">
+                            ${order.items.map(i => `
                                 <div class="flex justify-between items-center text-gray-300">
-                                    <span>${item.title} <strong class="text-tech-accent">(x${item.qty})</strong></span>
-                                    <span class="font-bold">${((item.price || 0) * (item.qty || 1)).toLocaleString()} ج.م</span>
+                                    <span>${i.title} <strong class="text-tech-accent">(x${i.qty})</strong></span>
+                                    <span class="font-bold text-white">${(i.price * i.qty).toLocaleString()} ج.م</span>
                                 </div>
                             `).join('')}
+                            <div class="flex justify-between items-center pt-2 border-t border-gray-800 font-black text-sm text-white">
+                                <span>الإجمالي (${order.paymentMethod})</span>
+                                <span class="text-tech-accent">${order.totalAmount.toLocaleString()} ج.م</span>
+                            </div>
                         </div>
                     </div>
                 `;
             }).join('');
         }
 
+        function restoreOrderItemsToStock(order) {
+            if (!order || !order.stockDeducted || order.stockRestored) return;
+            (order.items || []).forEach(item => {
+                const prod = state.products.find(p => p.id === item.id);
+                if (prod) {
+                    prod.stock = (prod.stock || 0) + (item.qty || 1);
+                }
+            });
+            order.stockDeducted = false;
+            order.stockRestored = true;
+        }
+
         function clearOrdersLog() {
-            if (!confirm("هل تريد مسح كل سجل الطلبات الحالية؟")) return;
+            if (!confirm("هل تريد مسح جميع الطلبات المسجلة؟")) return;
+            const orderIds = state.orders.map(o => o.id);
+            state.orders.forEach(order => restoreOrderItemsToStock(order));
             state.orders = [];
             saveStateToLocalStorage();
+            orderIds.forEach(id => deleteOrderFromCloud(id));
+            state.products.forEach(p => syncProductToCloud(p));
+            renderProducts();
+            renderAdminInventory();
             renderAdminOrders();
+            renderCustomerOrders();
             updateDashboardStats();
-            showToast("تم مسح سجل الطلبات");
+            showToast("تم مسح سجل الطلبات وإرجاع الكميات للمخزون", "info");
         }
 
         function renderAdminUsers() {
             const container = document.getElementById('usersList');
             container.innerHTML = state.users.map(u => `
                 <div class="flex items-center justify-between p-3 glass-panel rounded-xl border border-gray-800 text-xs">
-                    <div>
-                        <p class="font-bold text-white">${u.name} ${state.currentUser && state.currentUser.id === u.id ? '<span class="text-tech-accent">(أنت)</span>' : ''}</p>
-                        <p class="text-gray-400 text-[11px]">${u.email}</p>
+                    <div class="flex items-center space-x-3 space-x-reverse">
+                        <div class="w-8 h-8 rounded-full bg-gradient-to-tr from-tech-blue to-tech-accent text-tech-dark font-bold flex items-center justify-center">
+                            ${u.name.charAt(0)}
+                        </div>
+                        <div>
+                            <p class="font-bold text-white">${u.name}</p>
+                            <p class="text-[11px] text-gray-400" dir="ltr">${u.phone || u.email}</p>
+                        </div>
                     </div>
-                    <div class="flex items-center gap-2">
-                        <span class="px-2 py-0.5 rounded-md font-bold text-[10px] ${u.role === 'admin' ? 'bg-tech-blue text-white' : 'bg-gray-800 text-gray-400'}">
-                            ${u.role === 'admin' ? 'مسؤول (Admin)' : 'عميل'}
+                    <div class="flex items-center space-x-2 space-x-reverse">
+                        <span class="px-2 py-0.5 rounded text-[10px] font-bold ${u.role === 'admin' ? 'bg-purple-500/20 text-purple-300 border border-purple-500/30' : 'bg-tech-blue/20 text-tech-accent border border-tech-blue/30'}">
+                            ${u.role === 'admin' ? 'مسؤول' : 'عميل'}
                         </span>
-                        <button onclick="toggleUserRole('${u.id}')" class="px-2.5 py-1 bg-tech-dark hover:bg-gray-800 border border-gray-700 text-tech-accent rounded-lg font-bold text-[11px] transition">
-                            ${u.role === 'admin' ? 'تحويل لعميل' : 'ترقية لأدمن'}
-                        </button>
+                        ${u.id !== 'usr_admin' ? `
+                            <button onclick="toggleUserRole('${u.id}')" class="text-[10px] text-tech-accent underline hover:text-white">
+                                تبديل الصلاحية
+                            </button>
+                        ` : ''}
                     </div>
                 </div>
             `).join('');
         }
 
         function updateDashboardStats() {
-            const totalSales = state.orders.filter(o => o.status !== 'ملغي').reduce((sum, o) => sum + o.totalAmount, 0);
+            const totalSales = state.orders
+                .filter(o => o.status !== 'ملغي')
+                .reduce((sum, o) => sum + o.totalAmount, 0);
+            const totalOrders = state.orders.length;
+            const totalProducts = state.products.length;
+            const totalUsers = state.users.length;
+
             document.getElementById('statTotalSales').innerText = `${totalSales.toLocaleString()} ج.م`;
-            document.getElementById('statTotalOrders').innerText = state.orders.length;
-            document.getElementById('statTotalProducts').innerText = state.products.length;
-            document.getElementById('statTotalUsers').innerText = state.users.length;
+            document.getElementById('statTotalOrders').innerText = totalOrders;
+            document.getElementById('statTotalProducts').innerText = totalProducts;
+            document.getElementById('statTotalUsers').innerText = totalUsers;
         }
 
-        function showToast(msg, type = "success") {
+        function showToast(msg, type = 'success') {
             const toast = document.getElementById('toast');
             const toastMsg = document.getElementById('toastMsg');
             const toastIcon = document.getElementById('toastIcon');
 
             toastMsg.innerText = msg;
-            if (type === "error") {
-                toastIcon.className = "fas fa-exclamation-circle text-red-400 text-xl";
-            } else if (type === "info") {
-                toastIcon.className = "fas fa-info-circle text-blue-400 text-xl";
+
+            if (type === 'error') {
+                toastIcon.className = 'fas fa-exclamation-circle text-red-400 text-xl';
+            } else if (type === 'info') {
+                toastIcon.className = 'fas fa-info-circle text-tech-accent text-xl';
             } else {
-                toastIcon.className = "fas fa-check-circle text-tech-accent text-xl";
+                toastIcon.className = 'fas fa-check-circle text-emerald-400 text-xl';
             }
 
-            toast.classList.remove('opacity-0', 'translate-y-10', 'pointer-events-none');
+            toast.classList.remove('opacity-0', 'translate-y-10');
             setTimeout(() => {
-                toast.classList.add('opacity-0', 'translate-y-10', 'pointer-events-none');
+                toast.classList.add('opacity-0', 'translate-y-10');
             }, 3000);
         }
     </script>
 </body>
 </html>
+
+index.html
+جارٍ عرض "index.html".
