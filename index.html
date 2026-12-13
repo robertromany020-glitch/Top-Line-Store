@@ -217,6 +217,7 @@
     </style>
     <!-- Firebase Compat SDKs for Firestore Realtime Sync -->
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 </head>
 <body class="bg-tech-dark min-h-screen flex flex-col justify-between selection:bg-tech-accent selection:text-tech-dark">
@@ -726,7 +727,7 @@
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-gray-300 mb-1">كلمة السر</label>
-                        <input type="password" id="regPassword" required minlength="6" placeholder="6 أحرف على الأقل" class="w-full bg-tech-dark border border-gray-700 rounded-xl p-3 text-xs text-white focus:outline-none focus:border-tech-accent">
+                        <input type="password" id="regPassword" required minlength="8" placeholder="8 أحرف على الأقل" class="w-full bg-tech-dark border border-gray-700 rounded-xl p-3 text-xs text-white focus:outline-none focus:border-tech-accent">
                     </div>
 
                     <button id="registerSubmitBtn" type="submit" class="w-full bg-gradient-to-r from-tech-blue to-tech-accent text-tech-dark font-black py-3.5 rounded-xl shadow-lg transition mt-2">
@@ -1103,14 +1104,6 @@
             }
         ];
 
-        const DEFAULT_ADMIN = {
-            id: 'usr_admin',
-            name: 'أدمن توب لاين',
-            email: 'RobertRomany@gmail.com',
-            password: 'Rr121131@#',
-            role: 'admin'
-        };
-
         let state = {
             products: [],
             cart: [],
@@ -1134,20 +1127,44 @@
         let db = null;
         let firestoreReady = false;
         let productsSeeded = false;
-        let adminSeeded = false;
+        let auth = null;
+        let unsubs = [];
+        const BAD = {'<':'‹','>':'›','"':'”',"'":'’','`':'‘','\\':'⧵'};
+        // تنظيف أي بيانات قبل عرضها لمنع حقن الأكواد
+        function clean(v) {
+            if (typeof v === 'string') return v.replace(/[<>"'`\\]/g, c => BAD[c]);
+            if (Array.isArray(v)) return v.map(clean);
+            if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, clean(x)]));
+            return v;
+        }
+        const toEmail = id => id.includes('@') ? id.toLowerCase() : `${normalizePhoneNumber(id)}@phone.topline.local`;
 
         function initFirebaseFirestore() {
             try {
-                if (typeof firebase !== 'undefined') {
-                    const app = firebase.apps.length ? firebase.app() : firebase.initializeApp(firebaseConfig);
-                    db = firebase.firestore(app);
-                    firestoreReady = true;
-                    startRealtimeListeners();
-                }
+                if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+                db = firebase.firestore();
+                auth = firebase.auth();
+                firestoreReady = true;
+                auth.onAuthStateChanged(applyUser);
             } catch (err) {
-                console.warn('Firebase init fallback to localStorage:', err);
-                firestoreReady = false;
+                console.error('Firebase init error:', err);
             }
+        }
+
+        async function applyUser(u) {
+            state.currentUser = null;
+            state.orders = [];
+            state.users = [];
+            if (u) {
+                let profile = {}, isAdmin = false;
+                try { profile = (await db.collection('users').doc(u.uid).get()).data() || {}; } catch (e) { console.warn(e); }
+                try { isAdmin = (await db.collection('admins').doc(u.uid).get()).exists; } catch (e) { console.warn(e); }
+                state.currentUser = clean({ id: u.uid, email: u.email, phone: profile.phone || '', name: profile.name || u.displayName || (isAdmin ? 'الأدمن' : 'عميل'), role: isAdmin ? 'admin' : 'customer' });
+            }
+            loadCurrentUserCart();
+            renderAuthNav();
+            updateCartUI();
+            startRealtimeListeners();
         }
 
         function syncProductToCloud(product) {
@@ -1170,92 +1187,52 @@
             db.collection('orders').doc(String(orderId)).delete().catch(err => console.error('Firestore order delete error:', err));
         }
 
-        function syncUserToCloud(user) {
-            if (!firestoreReady || !db || !user || !user.id) return;
-            db.collection('users').doc(String(user.id)).set(user).catch(err => console.error('Firestore user save error:', err));
+        function startRealtimeListeners() {
+            unsubs.forEach(f => f());
+            unsubs = [];
+            const me = state.currentUser;
+            const admin = me && me.role === 'admin';
+            const list = snap => snap.docs.map(d => clean({ ...d.data(), id: d.id }));
+            const fail = e => console.error('Snapshot error:', e);
+            const refresh = () => { renderProducts(); renderAdminInventory(); renderAdminOrders(); renderCustomerOrders(); renderAdminUsers(); updateDashboardStats(); };
+
+            unsubs.push(db.collection('products').onSnapshot(snap => {
+                if (snap.empty) {
+                    if (admin) state.products.forEach(syncProductToCloud);
+                    return;
+                }
+                state.products = list(snap).map(p => ({ ...p, price: Number(p.price) || 0, stock: Math.max(0, Number(p.stock) || 0) }));
+                localStorage.setItem('topline_products', JSON.stringify(state.products));
+                refresh();
+            }, fail));
+            if (!me) return refresh();
+
+            const orders = admin ? db.collection('orders') : db.collection('orders').where('userId', '==', me.id);
+            unsubs.push(orders.onSnapshot(snap => {
+                state.orders = list(snap).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                if (admin) state.orders.filter(o => o.stockDeducted === false && o.status !== 'ملغي').forEach(deductInCloud);
+                refresh();
+            }, fail));
+            if (admin) unsubs.push(db.collection('users').onSnapshot(snap => { state.users = list(snap); refresh(); }, fail));
         }
 
-        function startRealtimeListeners() {
-            if (!firestoreReady || !db) return;
+        // خصم المخزون يتم من جهاز الأدمن فقط، ومرة واحدة لكل طلب
+        function deductInCloud(order) {
+            db.runTransaction(async t => {
+                const ref = db.collection('orders').doc(order.id);
+                const o = (await t.get(ref)).data();
+                if (!o || o.stockDeducted !== false) return;
+                const refs = o.items.map(i => db.collection('products').doc(String(i.id)));
+                const docs = await Promise.all(refs.map(r => t.get(r)));
+                docs.forEach((d, n) => { if (d.exists) t.update(refs[n], { stock: Math.max(0, (d.data().stock || 0) - (Number(o.items[n].qty) || 1)) }); });
+                t.update(ref, { stockDeducted: true });
+            }).catch(e => console.error('Stock error:', e));
+        }
 
-            db.collection('products').onSnapshot((snapshot) => {
-                if (snapshot.empty && !productsSeeded) {
-                    productsSeeded = true;
-                    const batch = db.batch();
-                    state.products.forEach(p => {
-                        const ref = db.collection('products').doc(String(p.id));
-                        batch.set(ref, p);
-                    });
-                    batch.commit().catch(err => console.error('Seed products error:', err));
-                    return;
-                }
-                productsSeeded = true;
-                const cloudProducts = [];
-                snapshot.forEach(doc => {
-                    const data = doc.data();
-                    cloudProducts.push({
-                        ...data,
-                        id: data.id || doc.id,
-                        stock: typeof data.stock === 'number' && !Number.isNaN(data.stock) ? Math.max(0, data.stock) : 5
-                    });
-                });
-                if (cloudProducts.length > 0) {
-                    state.products = cloudProducts;
-                    localStorage.setItem('topline_products', JSON.stringify(state.products));
-                    renderProducts();
-                    renderAdminInventory();
-                    updateDashboardStats();
-                }
-            }, (err) => console.error('Products snapshot error:', err));
-
-            db.collection('orders').onSnapshot((snapshot) => {
-                const cloudOrders = [];
-                snapshot.forEach(doc => {
-                    const data = doc.data();
-                    cloudOrders.push({ ...data, id: data.id || doc.id });
-                });
-                state.orders = cloudOrders;
-                localStorage.setItem('topline_orders', JSON.stringify(state.orders));
-                renderAdminOrders();
-                renderCustomerOrders();
-                updateDashboardStats();
-            }, (err) => console.error('Orders snapshot error:', err));
-
-            db.collection('users').onSnapshot((snapshot) => {
-                if (snapshot.empty && !adminSeeded) {
-                    adminSeeded = true;
-                    db.collection('users').doc(DEFAULT_ADMIN.id).set(DEFAULT_ADMIN).catch(err => console.error('Seed admin error:', err));
-                    return;
-                }
-                adminSeeded = true;
-                const cloudUsers = [];
-                snapshot.forEach(doc => {
-                    const data = doc.data();
-                    if (data.id === DEFAULT_ADMIN.id || data.role === 'admin') {
-                        cloudUsers.push({ ...data, ...DEFAULT_ADMIN, id: data.id || doc.id });
-                    } else {
-                        cloudUsers.push({ ...data, id: data.id || doc.id });
-                    }
-                });
-                if (!cloudUsers.some(u => u.id === DEFAULT_ADMIN.id)) {
-                    cloudUsers.unshift(DEFAULT_ADMIN);
-                    db.collection('users').doc(DEFAULT_ADMIN.id).set(DEFAULT_ADMIN).catch(err => console.error('Sync admin error:', err));
-                }
-                if (cloudUsers.length > 0) {
-                    state.users = cloudUsers;
-                    localStorage.setItem('topline_users', JSON.stringify(state.users));
-                    if (state.currentUser) {
-                        const updatedCurrent = state.users.find(u => u.id === state.currentUser.id || u.email === state.currentUser.email);
-                        if (updatedCurrent) {
-                            state.currentUser = updatedCurrent;
-                            localStorage.setItem('topline_session', JSON.stringify(state.currentUser));
-                            renderAuthNav();
-                        }
-                    }
-                    renderAdminUsers();
-                    updateDashboardStats();
-                }
-            }, (err) => console.error('Users snapshot error:', err));
+        function priceWarning(o) {
+            const real = o.items.reduce((sum, i) => { const p = state.products.find(x => x.id === i.id); return sum + (p ? p.price * i.qty : NaN); }, 0);
+            const bad = real !== o.totalAmount || o.items.some(i => !(i.qty > 0));
+            return bad ? '<p class="text-red-400 font-bold">⚠️ راجع السعر: إجمالي الطلب لا يطابق أسعار المتجر الحالية</p>' : '';
         }
 
         function init3DInteractions() {
@@ -1340,35 +1317,16 @@
             }));
             if (!storedProducts) localStorage.setItem('topline_products', JSON.stringify(state.products));
 
-            const storedUsers = localStorage.getItem('topline_users');
-            state.users = storedUsers ? JSON.parse(storedUsers) : [DEFAULT_ADMIN];
-            const adminIdx = state.users.findIndex(u => u.id === DEFAULT_ADMIN.id || u.role === 'admin');
-            if (adminIdx > -1) {
-                state.users[adminIdx] = { ...state.users[adminIdx], ...DEFAULT_ADMIN };
-            } else {
-                state.users.push(DEFAULT_ADMIN);
-            }
-            localStorage.setItem('topline_users', JSON.stringify(state.users));
-
-            const storedSession = localStorage.getItem('topline_session');
-            state.currentUser = storedSession ? JSON.parse(storedSession) : null;
+            ['topline_users', 'topline_session', 'topline_orders'].forEach(k => localStorage.removeItem(k));
+            state.products = clean(state.products);
 
             loadCurrentUserCart();
 
-            const storedOrders = localStorage.getItem('topline_orders');
-            state.orders = storedOrders ? JSON.parse(storedOrders) : [];
-        }
+            }
 
         function saveStateToLocalStorage() {
             localStorage.setItem('topline_products', JSON.stringify(state.products));
-            localStorage.setItem('topline_users', JSON.stringify(state.users));
             localStorage.setItem(getCartStorageKey(), JSON.stringify(state.cart));
-            localStorage.setItem('topline_orders', JSON.stringify(state.orders));
-            if (state.currentUser) {
-                localStorage.setItem('topline_session', JSON.stringify(state.currentUser));
-            } else {
-                localStorage.removeItem('topline_session');
-            }
         }
 
         function renderAuthNav() {
@@ -1783,129 +1741,45 @@
             }
         }
 
-        function handleLogin(e) {
+        async function handleLogin(e) {
             e.preventDefault();
-            const rawIdentifier = document.getElementById('loginIdentifier').value.trim();
-            const normalizedPhone = normalizePhoneNumber(rawIdentifier);
-            const pass = document.getElementById('loginPassword').value;
-
-            const foundUser = state.users.find(u => {
-                const emailMatch = u.email && u.email.toLowerCase() === rawIdentifier.toLowerCase();
-                const phoneMatch = u.phone && (u.phone === rawIdentifier || (normalizedPhone && normalizePhoneNumber(u.phone) === normalizedPhone));
-                return (emailMatch || phoneMatch) && u.password === pass;
-            });
-
-            if (foundUser) {
-                localStorage.removeItem('topline_cart_guest');
-                state.currentUser = foundUser;
-                localStorage.setItem('topline_session', JSON.stringify(foundUser));
-                loadCurrentUserCart();
-                saveStateToLocalStorage();
-                renderAuthNav();
-                updateCartUI();
+            const id = document.getElementById('loginIdentifier').value.trim();
+            try {
+                await auth.signInWithEmailAndPassword(toEmail(id), document.getElementById('loginPassword').value);
+                e.target.reset();
                 closeAuthModal();
-                showToast(`أهلاً بك مجدداً يا ${foundUser.name}`);
-                if (foundUser.role === 'admin') {
-                    switchTab('admin');
-                }
-            } else {
-                showToast("رقم الموبايل أو كلمة السر غير صحيحة", "error");
+                showToast('أهلاً بك');
+            } catch (err) {
+                showToast(err.code === 'auth/too-many-requests' ? 'محاولات كثيرة، حاول بعد قليل' : 'رقم الموبايل أو كلمة السر غير صحيحة', 'error');
             }
         }
 
         async function handleRegister(e) {
             e.preventDefault();
             clearRegistrationError();
-
-            const name = document.getElementById('regName').value.trim();
+            const name = clean(document.getElementById('regName').value.trim());
             const phone = normalizePhoneNumber(document.getElementById('regPhone').value.trim());
             const password = document.getElementById('regPassword').value;
-            const submitBtn = document.getElementById('registerSubmitBtn');
-
-            if (name.length < 2) {
-                showRegistrationError('يرجى إدخال الاسم بالكامل بشكل صحيح.');
-                return;
-            }
-            if (!/^01[0125][0-9]{8}$/.test(phone)) {
-                showRegistrationError('رقم الموبايل غير صحيح. أدخل رقمًا مصريًا مكونًا من 11 رقمًا.');
-                return;
-            }
-            if (password.length < 6) {
-                showRegistrationError('كلمة السر يجب ألا تقل عن 6 أحرف.');
-                return;
-            }
-            if (state.users.some(u => u.phone && normalizePhoneNumber(u.phone) === phone)) {
-                showRegistrationError('رقم الموبايل مسجل بالفعل. يرجى تسجيل الدخول.');
-                return;
-            }
-            if (!firestoreReady || !db) {
-                showRegistrationError('الخادم غير متاح حاليًا، لم يتم إنشاء الحساب. تحقق من الاتصال وحاول مرة أخرى.');
-                return;
-            }
-
-            submitBtn.disabled = true;
-            submitBtn.textContent = 'جاري إنشاء الحساب...';
-
+            if (name.length < 2 || name.length > 60) return showRegistrationError('يرجى إدخال الاسم بشكل صحيح.');
+            if (!/^01[0125][0-9]{8}$/.test(phone)) return showRegistrationError('رقم الموبايل غير صحيح.');
+            if (password.length < 8) return showRegistrationError('كلمة السر يجب ألا تقل عن 8 أحرف.');
             try {
-                const existing = await db.collection('users')
-                    .where('phone', '==', phone)
-                    .limit(1)
-                    .get();
-
-                if (!existing.empty) {
-                    showRegistrationError('رقم الموبايل مسجل بالفعل. يرجى تسجيل الدخول.');
-                    return;
-                }
-
-                const newUser = {
-                    id: 'usr_' + Date.now(),
-                    name,
-                    phone,
-                    email: `${phone}@phone.topline.local`,
-                    password,
-                    role: 'customer',
-                    phoneVerified: true,
-                    createdAt: new Date().toISOString()
-                };
-
-                await db.collection('users').doc(String(newUser.id)).set(newUser);
-
-                state.users.push(newUser);
-                try {
-                    saveStateToLocalStorage();
-                } catch (storageError) {
-                    console.warn('Local cache save failed after cloud registration:', storageError);
-                }
-
-                localStorage.removeItem('topline_cart_guest');
-                state.currentUser = newUser;
-                state.cart = [];
-                localStorage.setItem('topline_session', JSON.stringify(newUser));
-                renderAuthNav();
-                updateCartUI();
-                renderAdminUsers();
-                updateDashboardStats();
-                document.getElementById('registerStep1Form').reset();
+                const { user } = await auth.createUserWithEmailAndPassword(toEmail(phone), password);
+                await db.collection('users').doc(user.uid).set({ name, phone, role: 'customer', createdAt: Date.now() });
+                await applyUser(user);
+                e.target.reset();
                 closeAuthModal();
-                showToast('تم إنشاء حسابك بنجاح في Top Line Store');
-            } catch (error) {
-                console.error('Registration error:', error);
-                showRegistrationError(getRegistrationErrorMessage(error));
-            } finally {
-                submitBtn.disabled = false;
-                submitBtn.textContent = 'إنشاء الحساب';
+                showToast('تم إنشاء حسابك بنجاح');
+            } catch (err) {
+                showRegistrationError(err.code === 'auth/email-already-in-use' ? 'الرقم مسجل بالفعل، سجّل دخولك.' : 'تعذر إنشاء الحساب، حاول مرة أخرى.');
             }
         }
 
-        function handleLogout() {
-            state.currentUser = null;
-            state.cart = [];
-            localStorage.removeItem('topline_session');
+        async function handleLogout() {
             localStorage.removeItem('topline_cart_guest');
-            updateCartUI();
-            renderAuthNav();
+            await auth.signOut();
             switchTab('shop');
-            showToast("تم تسجيل الخروج بنجاح", "info");
+            showToast('تم تسجيل الخروج بنجاح', 'info');
         }
 
         function handleCheckoutClick() {
@@ -1951,7 +1825,7 @@
             modal.classList.add('opacity-0', 'pointer-events-none');
         }
 
-        function processCheckout(e) {
+        async function processCheckout(e) {
             e.preventDefault();
             if (!state.currentUser) {
                 closeCheckoutModal();
@@ -1959,13 +1833,13 @@
                 openAuthModal('login');
                 return;
             }
-            const name = document.getElementById('shipName').value;
-            const phone = document.getElementById('shipPhone').value;
-            const address = document.getElementById('shipAddress').value;
-            const referredSales = document.getElementById('referredSales') ? document.getElementById('referredSales').value.trim() : '';
+            const name = clean(document.getElementById('shipName').value.trim());
+            const phone = clean(document.getElementById('shipPhone').value.trim());
+            const address = clean(document.getElementById('shipAddress').value.trim());
+            const referredSales = document.getElementById('referredSales') ? clean(document.getElementById('referredSales').value.trim()) : '';
             const method = document.querySelector('input[name="paymentMethod"]:checked').value;
 
-            const orderId = 'TL-' + Math.floor(1000 + Math.random() * 9000);
+            const orderId = 'TL-' + Date.now().toString(36).toUpperCase();
             const totalAmount = state.cart.reduce((sum, i) => sum + (i.price * i.qty), 0);
 
             const newOrder = {
@@ -1980,15 +1854,20 @@
                 items: [...state.cart],
                 totalAmount,
                 date: new Date().toLocaleDateString('ar-EG', { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }),
-                status: 'قيد التجهيز'
+                status: 'قيد التجهيز',
+                stockDeducted: false,
+                createdAt: Date.now()
             };
 
-            deductOrderItemsFromStock(newOrder);
-            newOrder.items.forEach(item => { const p = state.products.find(pr => pr.id === item.id); if (p) syncProductToCloud(p); });
-            state.orders.unshift(newOrder);
+            try {
+                await db.collection('orders').doc(orderId).set(newOrder);
+            } catch (err) {
+                console.error(err);
+                return showToast('تعذر إرسال الطلب، حاول مرة أخرى', 'error');
+            }
             state.cart = [];
             saveStateToLocalStorage();
-            syncOrderToCloud(newOrder);
+            
             renderProducts();
             renderAdminInventory();
             updateDashboardStats();
@@ -2200,21 +2079,8 @@
             showToast("تم حذف المنتج من المتجر", "info");
         }
 
-        function toggleUserRole(userId) {
-            const user = state.users.find(u => u.id === userId);
-            if (!user) return;
-
-            user.role = user.role === 'admin' ? 'customer' : 'admin';
-
-            if (state.currentUser && state.currentUser.id === userId) {
-                state.currentUser.role = user.role;
-            }
-
-            saveStateToLocalStorage();
-            syncUserToCloud(user);
-            renderAdminUsers();
-            renderAuthNav();
-            showToast(`تم تعديل صلاحية ${user.name} إلى (${user.role === 'admin' ? 'مسؤول' : 'عميل'}) بنجاح`);
+        function toggleUserRole() {
+            showToast('صلاحيات الأدمن تُدار من لوحة Firebase فقط', 'info');
         }
 
         function renderAdminOrders() {
@@ -2232,6 +2098,7 @@
                     </div>
                     <p class="text-gray-400">${order.date} | ${order.phone} | ${order.address}</p>
                     ${order.referredSales ? `<p class="text-tech-accent font-bold">السيلز المرشِّح (Referred Sales): ${order.referredSales}</p>` : ''}
+                    ${priceWarning(order)}
                     <div class="bg-tech-dark p-2 rounded-lg border border-gray-800">
                         ${order.items.map(i => `<div class="flex justify-between text-gray-300"><span>${i.title} (x${i.qty})</span><span>${(i.price * i.qty).toLocaleString()} ج.م</span></div>`).join('')}
                     </div>
@@ -2566,7 +2433,7 @@
                         <span class="px-2 py-0.5 rounded text-[10px] font-bold ${u.role === 'admin' ? 'bg-purple-500/20 text-purple-300 border border-purple-500/30' : 'bg-tech-blue/20 text-tech-accent border border-tech-blue/30'}">
                             ${u.role === 'admin' ? 'مسؤول' : 'عميل'}
                         </span>
-                        ${u.id !== 'usr_admin' ? `
+                        ${false ? `
                             <button onclick="toggleUserRole('${u.id}')" class="text-[10px] text-tech-accent underline hover:text-white">
                                 تبديل الصلاحية
                             </button>
