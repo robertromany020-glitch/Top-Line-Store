@@ -1,4 +1,1111 @@
-<!-- Javascript Core Application State & Logic -->
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Top Line Store | توب لاين ستور - آيفون، موبايلات، لابتوب واكسسوارات</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts (Cairo) -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        cairo: ['Cairo', 'sans-serif'],
+                    },
+                    colors: {
+                        tech: {
+                            blue: '#0071E3',
+                            blueHover: '#0058B3',
+                            dark: '#0B0F19',
+                            card: '#161F33',
+                            accent: '#00F0FF',
+                            gold: '#FFD700',
+                            grayBg: '#0F172A'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        * {
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+        input, textarea, select {
+            user-select: text;
+        }
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: #0B0F19;
+            color: #F8FAFC;
+            overflow-x: hidden;
+        }
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0B0F19;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #0071E3;
+            border-radius: 4px;
+        }
+
+        /* 3D Spatial Stage & Perspective */
+        .scene-3d {
+            perspective: 1600px;
+            transform-style: preserve-3d;
+        }
+
+        .hero-stage-3d {
+            perspective: 1800px;
+            transform-style: preserve-3d;
+        }
+
+        .hero-card-3d {
+            transform-style: preserve-3d;
+            transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+            will-change: transform;
+            box-shadow:
+                0 30px 65px -18px rgba(0, 0, 0, 0.75),
+                0 0 40px rgba(0, 240, 255, 0.16),
+                inset 0 1px 0 rgba(255, 255, 255, 0.18);
+        }
+
+        .layer-float-front {
+            transform: translateZ(36px);
+            transition: transform 0.3s ease;
+        }
+
+        .layer-float-mid {
+            transform: translateZ(18px);
+            transition: transform 0.3s ease;
+        }
+
+        .layer-float-back {
+            transform: translateZ(-24px);
+        }
+
+        @keyframes float3D {
+            0%, 100% {
+                transform: translateY(0px) rotateX(2deg) rotateY(-4deg);
+            }
+            50% {
+                transform: translateY(-10px) rotateX(-1.5deg) rotateY(4deg);
+            }
+        }
+
+        .animate-float-3d {
+            animation: float3D 6.5s ease-in-out infinite;
+        }
+
+        @keyframes orbitSlow {
+            0% {
+                transform: rotateZ(0deg) translateZ(-12px);
+            }
+            100% {
+                transform: rotateZ(360deg) translateZ(-12px);
+            }
+        }
+
+        .orbit-ring-3d {
+            animation: orbitSlow 28s linear infinite;
+            transform-style: preserve-3d;
+        }
+
+        /* 3D Glassmorphism & Cyber Tech Styling */
+        .glass-panel {
+            background: linear-gradient(145deg, rgba(22, 31, 51, 0.84), rgba(13, 19, 34, 0.9));
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid rgba(0, 240, 255, 0.16);
+            box-shadow:
+                0 16px 36px -14px rgba(0, 0, 0, 0.65),
+                inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        }
+
+        .glass-header {
+            background: rgba(11, 15, 25, 0.86);
+            backdrop-filter: blur(22px);
+            -webkit-backdrop-filter: blur(22px);
+            border-bottom: 1px solid rgba(0, 240, 255, 0.12);
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+        }
+
+        .card-3d {
+            position: relative;
+            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease, border-color 0.35s ease;
+            transform-style: preserve-3d;
+            will-change: transform;
+        }
+
+        .card-3d::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            background: radial-gradient(420px circle at var(--mouse-x, 50%) var(--mouse-y, 50%), rgba(0, 240, 255, 0.14), transparent 65%);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        .card-3d:hover::before {
+            opacity: 1;
+        }
+
+        .card-3d:hover {
+            box-shadow:
+                0 28px 50px -18px rgba(0, 0, 0, 0.85),
+                0 0 32px rgba(0, 240, 255, 0.22),
+                0 0 45px rgba(0, 113, 227, 0.28);
+            border-color: rgba(0, 240, 255, 0.45);
+        }
+
+        .card-3d-inner {
+            transform: translateZ(14px);
+        }
+
+        .depth-pill-3d {
+            box-shadow:
+                0 8px 18px -6px rgba(0, 0, 0, 0.55),
+                inset 0 1px 0 rgba(255, 255, 255, 0.12);
+            transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+        }
+
+        .depth-pill-3d:hover {
+            transform: translateY(-3px) translateZ(8px);
+            box-shadow:
+                0 14px 24px -8px rgba(0, 240, 255, 0.22),
+                inset 0 1px 0 rgba(255, 255, 255, 0.2);
+        }
+
+        .glow-text {
+            text-shadow: 0 0 18px rgba(0, 240, 255, 0.55);
+        }
+
+        .glow-btn {
+            box-shadow:
+                0 12px 26px -6px rgba(0, 113, 227, 0.55),
+                0 0 22px rgba(0, 240, 255, 0.25);
+        }
+
+        .glow-btn:hover {
+            box-shadow:
+                0 16px 32px -6px rgba(0, 240, 255, 0.65),
+                0 0 32px rgba(0, 113, 227, 0.5);
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .animate-float-3d,
+            .orbit-ring-3d,
+            .card-3d,
+            .hero-card-3d {
+                animation: none !important;
+                transition: none !important;
+                transform: none !important;
+            }
+        }
+    </style>
+    <!-- Firebase Compat SDKs for Firestore Realtime Sync -->
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+</head>
+<body class="bg-tech-dark min-h-screen flex flex-col justify-between selection:bg-tech-accent selection:text-tech-dark">
+
+    <!-- Notification Toast -->
+    <div id="toast" class="fixed bottom-5 left-5 z-50 glass-panel text-white px-6 py-3.5 rounded-2xl shadow-2xl transition-all duration-300 opacity-0 translate-y-10 pointer-events-none flex items-center space-x-3 space-x-reverse border border-tech-accent/40">
+        <i id="toastIcon" class="fas fa-check-circle text-tech-accent text-xl"></i>
+        <span id="toastMsg" class="font-bold text-sm">تمت العملية بنجاح!</span>
+    </div>
+
+    <!-- Header Navigation -->
+    <header class="sticky top-0 z-40 glass-header transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20">
+
+                <!-- Logo -->
+                <div class="flex items-center space-x-3 space-x-reverse cursor-pointer group" onclick="switchTab('shop')">
+                    <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-tech-blue via-tech-accent to-purple-600 p-0.5 shadow-lg group-hover:scale-105 transition transform depth-pill-3d">
+                        <div class="w-full h-full bg-tech-dark rounded-[14px] flex items-center justify-center">
+                            <i class="fab fa-apple text-white text-2xl group-hover:text-tech-accent transition"></i>
+                        </div>
+                    </div>
+                    <div>
+                        <h1 class="text-2xl font-black text-white tracking-wider flex items-center gap-1.5">
+                            TOP LINE <span class="text-xs px-2 py-0.5 bg-tech-blue/30 text-tech-accent rounded-full border border-tech-accent/40">STORE</span>
+                        </h1>
+                        <p class="text-[11px] text-gray-400 font-semibold tracking-widest">توب لاين - أبل، موبايلات ولابتوب</p>
+                    </div>
+                </div>
+
+                <!-- Navigation Links -->
+                <nav class="hidden md:flex space-x-6 space-x-reverse items-center">
+                    <button onclick="switchTab('shop'); filterByCategory('all', this);" class="nav-link font-bold text-tech-accent hover:text-white transition">الكل</button>
+                    <button onclick="switchTab('shop'); filterByCategory('آيفون', this);" class="nav-link text-gray-300 hover:text-tech-accent transition font-medium flex items-center gap-1"><i class="fab fa-apple text-xs"></i> آيفون</button>
+                    <button onclick="switchTab('shop'); filterByCategory('أندرويد', this);" class="nav-link text-gray-300 hover:text-tech-accent transition font-medium">أندرويد</button>
+                    <button onclick="switchTab('shop'); filterByCategory('لابتوب', this);" class="nav-link text-gray-300 hover:text-tech-accent transition font-medium">لابتوبات</button>
+                    <button onclick="switchTab('shop'); filterByCategory('إكسسوارات', this);" class="nav-link text-gray-300 hover:text-tech-accent transition font-medium">إكسسوارات</button>
+                    <button onclick="switchTab('shop'); filterByCategory('العروض', this);" class="nav-link text-gray-300 hover:text-tech-accent transition font-medium flex items-center space-x-1 space-x-reverse">
+                        <span>العروض</span>
+                        <span class="bg-gradient-to-r from-red-500 to-pink-600 text-white text-[10px] px-2 py-0.5 rounded-full font-black animate-pulse">HOT</span>
+                    </button>
+
+                    <!-- Customer My Orders Button -->
+                    <button id="myOrdersNavBtn" onclick="switchTab('orders')" class="hidden glass-panel hover:bg-tech-blue/20 text-tech-accent px-3.5 py-1.5 rounded-xl font-bold text-xs transition items-center gap-1.5 border border-tech-accent/30 depth-pill-3d">
+                        <i class="fas fa-box-open text-xs"></i> طلباتي
+                    </button>
+
+                    <!-- Admin Panel Button -->
+                    <button id="adminNavBtn" onclick="switchTab('admin')" class="hidden bg-gradient-to-r from-purple-600 to-tech-blue text-white hover:opacity-90 px-3.5 py-1.5 rounded-xl font-bold text-xs transition items-center gap-1.5 shadow-lg shadow-purple-900/40 depth-pill-3d">
+                        <i class="fas fa-user-shield text-xs"></i> لوحة الإدارة
+                    </button>
+                </nav>
+
+                <!-- Search & Actions -->
+                <div class="flex items-center space-x-3 space-x-reverse">
+                    <!-- Search Input -->
+                    <div class="relative hidden lg:block w-56">
+                        <input type="text" id="searchInput" oninput="handleSearch()" placeholder="ابحث عن آيفون، لابتوب..."
+                            class="w-full bg-tech-card/80 border border-gray-700/80 text-gray-200 text-xs rounded-full py-2 px-4 pr-10 focus:outline-none focus:border-tech-accent transition">
+                        <i class="fas fa-search absolute left-3 top-2.5 text-gray-400"></i>
+                    </div>
+
+                    <!-- Cart Trigger Button -->
+                    <button onclick="toggleCartDrawer()" class="relative p-2.5 glass-panel rounded-full text-tech-accent hover:bg-tech-blue/30 transition shadow-lg border border-tech-accent/30 depth-pill-3d">
+                        <i class="fas fa-shopping-bag text-lg"></i>
+                        <span id="cartBadge" class="absolute -top-1 -right-1 bg-gradient-to-r from-tech-accent to-tech-blue text-tech-dark text-[11px] font-black w-5 h-5 rounded-full flex items-center justify-center border-2 border-tech-dark shadow">0</span>
+                    </button>
+
+                    <!-- Auth Profile / Login Button Container -->
+                    <div id="authNavContainer"></div>
+
+                    <!-- Mobile Menu Button -->
+                    <button onclick="toggleMobileMenu()" class="md:hidden p-2 text-white text-xl focus:outline-none">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Navigation Menu -->
+        <div id="mobileMenu" class="hidden md:hidden glass-panel border-b border-gray-800 px-4 pt-2 pb-4 space-y-2">
+            <input type="text" id="mobileSearchInput" oninput="handleSearch('mobile')" placeholder="ابحث عن أجهزة واكسسوارات..."
+                class="w-full bg-tech-dark border border-gray-700 text-sm rounded-xl py-2 px-4 mb-3 text-white focus:outline-none">
+            <button onclick="switchTab('shop'); filterByCategory('all', this); toggleMobileMenu()" class="block w-full text-right py-2 font-bold text-tech-accent">الكل</button>
+            <button onclick="switchTab('shop'); filterByCategory('آيفون', this); toggleMobileMenu()" class="block w-full text-right py-2 text-gray-300">آيفون Apple</button>
+            <button onclick="switchTab('shop'); filterByCategory('أندرويد', this); toggleMobileMenu()" class="block w-full text-right py-2 text-gray-300">أندرويد</button>
+            <button onclick="switchTab('shop'); filterByCategory('لابتوب', this); toggleMobileMenu()" class="block w-full text-right py-2 text-gray-300">لابتوبات وبوك</button>
+            <button onclick="switchTab('shop'); filterByCategory('إكسسوارات', this); toggleMobileMenu()" class="block w-full text-right py-2 text-gray-300">إكسسوارات وشواحن</button>
+            <button onclick="switchTab('shop'); filterByCategory('العروض', this); toggleMobileMenu()" class="block w-full text-right py-2 text-red-400 font-bold">العروض والتخفيضات 🔥</button>
+
+            <button id="mobileMyOrdersBtn" onclick="switchTab('orders'); toggleMobileMenu()" class="hidden w-full text-right py-2 font-bold text-tech-accent border-t border-gray-800">
+                <i class="fas fa-box-open ml-1"></i> طلباتي وحالة الشحن
+            </button>
+
+            <button id="mobileAdminBtn" onclick="switchTab('admin'); toggleMobileMenu()" class="hidden w-full text-right py-2 font-bold text-purple-400 border-t border-gray-800">
+                <i class="fas fa-user-shield ml-1"></i> لوحة إدارة Top Line Store
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="flex-grow">
+
+        <!-- View 1: Shop Page -->
+        <div id="shopTab" class="scene-3d">
+            <!-- Hero Banner 3D Spatial Stage -->
+            <section class="relative overflow-visible py-14 lg:py-24 mb-10 hero-stage-3d">
+                <div class="absolute inset-0 bg-gradient-to-r from-tech-dark via-tech-card/90 to-purple-950/40 rounded-[2.5rem] pointer-events-none layer-float-back"></div>
+                <div class="absolute -top-24 -left-24 w-96 h-96 bg-tech-accent/20 rounded-full blur-3xl pointer-events-none"></div>
+                <div class="absolute -bottom-24 -right-24 w-96 h-96 bg-tech-blue/30 rounded-full blur-3xl pointer-events-none"></div>
+
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+                    <div class="grid md:grid-cols-2 gap-12 items-center">
+                        <div class="space-y-6 text-center md:text-right">
+                            <span class="inline-flex items-center gap-2 bg-tech-accent/10 text-tech-accent border border-tech-accent/30 px-4 py-1.5 rounded-full text-xs font-bold tracking-wide backdrop-blur-md depth-pill-3d">
+                                <i class="fas fa-bolt text-tech-gold animate-bounce"></i> Top Line Store - تجربة تسوق ثلاثية الأبعاد
+                            </span>
+                            <h2 class="text-3xl sm:text-6xl font-black leading-tight text-white tracking-tight">
+                                أحدث أجهزة <span class="text-transparent bg-clip-text bg-gradient-to-r from-tech-accent via-tech-blue to-purple-400 glow-text">آيفون، لابتوبات</span> واكسسوارات أصلية
+                            </h2>
+                            <p class="text-gray-300 text-sm sm:text-base leading-relaxed max-w-xl">
+                                وجهتك الأولى لشراء أجهزة أبل، الهواتف الذكية، وأقوى لابتوبات الألعاب والأعمال بواجهة 3D تفاعلية، ضمان موثوق، وأفضل أسعار في مصر.
+                            </p>
+                            <div class="flex flex-wrap gap-4 justify-center md:justify-start pt-2">
+                                <a href="#catalog" class="bg-gradient-to-r from-tech-blue to-tech-accent hover:opacity-95 text-tech-dark font-black py-3.5 px-8 rounded-2xl transition transform hover:-translate-y-1 inline-flex items-center space-x-2 space-x-reverse glow-btn">
+                                    <span>تصفح المنتجات الآن</span>
+                                    <i class="fas fa-arrow-left text-sm"></i>
+                                </a>
+                                <button onclick="filterByCategory('آيفون', this)" class="glass-panel text-white hover:bg-white/10 font-bold py-3.5 px-6 rounded-2xl transition border border-white/20 depth-pill-3d">
+                                    <i class="fab fa-apple ml-1 text-tech-accent"></i> قسم الآيفون
+                                </button>
+                            </div>
+
+                            <!-- 3D Feature Highlights -->
+                            <div class="grid grid-cols-2 gap-3 pt-2 max-w-xl mx-auto md:mx-0 text-right">
+                                <div class="glass-panel p-3 rounded-2xl border border-gray-800 depth-pill-3d">
+                                    <p class="text-emerald-400 font-black text-xs sm:text-sm"><i class="fas fa-shield-halved ml-1"></i> ضمان 100%</p>
+                                    <p class="text-[11px] text-gray-400 mt-0.5">أجهزة أصلية ومفحوصة</p>
+                                </div>
+                                <div class="glass-panel p-3 rounded-2xl border border-gray-800 depth-pill-3d">
+                                    <p class="text-purple-400 font-black text-xs sm:text-sm"><i class="fas fa-bolt ml-1"></i> مزامنة حية</p>
+                                    <p class="text-[11px] text-gray-400 mt-0.5">مخزون وطلبات فورية</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Hero Interactive 3D Showcase Stage -->
+                        <div class="relative flex justify-center items-center py-4" id="hero3DStage">
+                            <!-- Ambient 3D Orbit Ring -->
+                            <div class="hidden sm:block absolute w-[26rem] h-[26rem] rounded-full border border-dashed border-tech-accent/25 orbit-ring-3d pointer-events-none"></div>
+                            <div class="hidden sm:block absolute w-80 h-80 rounded-full border border-tech-blue/20 pointer-events-none"></div>
+
+                            <div id="hero3DCard" class="w-full max-w-md glass-panel p-5 rounded-[2rem] border border-tech-accent/35 relative group hero-card-3d animate-float-3d">
+                                <div class="absolute inset-0 bg-gradient-to-br from-tech-accent/15 via-transparent to-tech-blue/20 rounded-[2rem] pointer-events-none"></div>
+
+                                <div class="relative rounded-2xl bg-tech-dark/80 p-4 border border-white/10 layer-float-mid overflow-hidden">
+                                    <img id="heroImage" src="https://media.miamicenters.com/uploads/2026/09/iPhone-18.webp?v=93c8ec600d19a5f01bd14a31e6bf56cd22df0f9b379d7818d846df0ef03becdb"
+                                        alt="Top Line Store iPhone" class="w-full h-72 sm:h-80 object-contain rounded-xl transition-transform duration-300 group-hover:scale-105">
+                                </div>
+
+                                <div class="mt-4 flex items-center justify-between text-xs text-gray-300 layer-float-front">
+                                    <span class="font-bold text-tech-accent flex items-center gap-1.5">
+                                        <i class="fas fa-shield-alt"></i> ضمان وحماية أصلية 100%
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Product Catalog Section -->
+            <section id="catalog" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-24">
+
+                <!-- Category Filter Pills & Controls -->
+                <div class="flex flex-col md:flex-row justify-between items-center gap-4 mb-10 border-b border-gray-800 pb-6">
+                    <!-- Filter Pills -->
+                    <div class="flex flex-wrap gap-2.5 justify-center md:justify-start w-full md:w-auto" id="categoryButtons">
+                        <button onclick="filterByCategory('all', this)" class="cat-btn active bg-tech-blue text-white px-5 py-2.5 rounded-xl font-bold text-xs shadow-lg shadow-tech-blue/30 transition depth-pill-3d">الكل ⚡</button>
+                        <button onclick="filterByCategory('آيفون', this)" class="cat-btn glass-panel text-gray-300 hover:text-white px-5 py-2.5 rounded-xl font-bold text-xs transition border border-gray-700/60 depth-pill-3d"><i class="fab fa-apple text-tech-accent ml-1"></i> آيفون</button>
+                        <button onclick="filterByCategory('أندرويد', this)" class="cat-btn glass-panel text-gray-300 hover:text-tech-accent px-5 py-2.5 rounded-xl font-bold text-xs transition border border-gray-700/60 hover:border-tech-accent/40 depth-pill-3d"><i class="fab fa-android text-emerald-400 ml-1"></i> أندرويد</button>
+                        <button onclick="filterByCategory('لابتوب', this)" class="cat-btn glass-panel text-gray-300 hover:text-white px-5 py-2.5 rounded-xl font-bold text-xs transition border border-gray-700/60 depth-pill-3d">لابتوب 💻</button>
+                        <button onclick="filterByCategory('إكسسوارات', this)" class="cat-btn glass-panel text-gray-300 hover:text-white px-5 py-2.5 rounded-xl font-bold text-xs transition border border-gray-700/60 depth-pill-3d">إكسسوارات 🎧</button>
+                        <button onclick="filterByCategory('العروض', this)" class="cat-btn glass-panel text-red-400 hover:text-white px-5 py-2.5 rounded-xl font-bold text-xs transition border border-red-500/40 depth-pill-3d">العروض 🔥</button>
+                    </div>
+
+                    <!-- Sort dropdown -->
+                    <div class="flex items-center space-x-3 space-x-reverse w-full md:w-auto justify-end">
+                        <label for="sortBy" class="text-xs font-bold text-gray-400 whitespace-nowrap">ترتيب حسب:</label>
+                        <select id="sortBy" onchange="sortProducts()" class="bg-tech-card border border-gray-700 text-xs text-white font-medium rounded-xl py-2 px-3 focus:outline-none focus:border-tech-accent depth-pill-3d">
+                            <option value="featured">الأحدث والمنتجات المميزة</option>
+                            <option value="price-low">السعر: من الأقل للأعلى</option>
+                            <option value="price-high">السعر: من الأعلى للأقل</option>
+                            <option value="rating">أعلى تقييم</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Products Grid -->
+                <div id="productsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-7 scene-3d">
+                    <!-- Dynamic Product Cards Injected Here by JS -->
+                </div>
+
+                <!-- Empty State -->
+                <div id="emptyState" class="hidden text-center py-20 glass-panel rounded-3xl border border-gray-800 my-8">
+                    <i class="fas fa-mobile-alt text-5xl text-tech-accent/40 mb-4 animate-pulse"></i>
+                    <h3 class="text-xl font-bold text-white mb-2">لم نجد أي أجهزة تطابق بحثك</h3>
+                    <p class="text-gray-400 text-xs mb-5">جرب البحث بكلمات أخرى أو اختر فئة مختلفة من الأعلى</p>
+                    <button onclick="filterByCategory('all', this)" class="bg-tech-blue text-white text-xs font-bold py-3 px-6 rounded-xl hover:bg-tech-blueHover transition shadow-lg">إظهار كافة المنتجات</button>
+                </div>
+            </section>
+        </div>
+
+        <!-- View 1.5: Customer Orders & Shipment Tracking Page -->
+        <div id="ordersTab" class="hidden max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-8 glass-panel p-6 rounded-3xl border border-gray-800 shadow-xl gap-4">
+                <div class="flex items-center space-x-4 space-x-reverse">
+                    <div class="w-12 h-12 bg-gradient-to-tr from-tech-blue to-tech-accent text-tech-dark rounded-2xl flex items-center justify-center text-2xl font-bold shadow-lg">
+                        <i class="fas fa-shipping-fast"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-2xl font-black text-white">متابعة طلباتي وحالة الشحن</h2>
+                        <p class="text-xs text-gray-400">تابع أجهزتك المطلوبة لحظياً من التجهيز حتى الاستلام</p>
+                    </div>
+                </div>
+                <button onclick="switchTab('shop')" class="glass-panel hover:bg-white/10 text-tech-accent px-4 py-2 rounded-xl text-xs font-bold transition border border-tech-accent/30">
+                    <i class="fas fa-arrow-right ml-2"></i> العودة للكتالوج
+                </button>
+            </div>
+
+            <div id="customerOrdersList" class="space-y-6"></div>
+        </div>
+
+        <!-- View 2: Protected Admin Dashboard (Admin Only) -->
+        <div id="adminTab" class="hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+            <!-- Header for Dashboard -->
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 glass-panel p-6 rounded-3xl border border-gray-800 shadow-xl gap-4">
+                <div class="flex items-center space-x-4 space-x-reverse">
+                    <div class="w-12 h-12 bg-gradient-to-tr from-purple-600 to-tech-blue text-white rounded-2xl flex items-center justify-center text-2xl font-bold shadow-lg">
+                        <i class="fas fa-user-shield"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-2xl font-black text-white">لوحة إدارة Top Line Store</h2>
+                        <p class="text-xs text-gray-400">مركز التحكم بالمنتجات، مخزون الآيفون والموبايلات والطلبات الواردة</p>
+                    </div>
+                </div>
+                <button onclick="switchTab('shop')" class="glass-panel hover:bg-white/10 text-tech-accent px-4 py-2 rounded-xl text-xs font-bold transition border border-tech-accent/30">
+                    <i class="fas fa-arrow-right ml-2"></i> العودة للمتجر
+                </button>
+            </div>
+
+            <!-- Dashboard Stats Summary Cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-8">
+                <div class="glass-panel p-5 rounded-2xl border border-gray-800 flex items-center space-x-4 space-x-reverse depth-pill-3d">
+                    <div class="w-12 h-12 bg-emerald-500/20 text-emerald-400 rounded-xl flex items-center justify-center text-xl font-bold border border-emerald-500/30">
+                        <i class="fas fa-coins"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs text-gray-400 font-bold">إجمالي المبيعات</p>
+                        <h4 id="statTotalSales" class="text-xl font-black text-white">0 ج.م</h4>
+                    </div>
+                </div>
+                <div class="glass-panel p-5 rounded-2xl border border-gray-800 flex items-center space-x-4 space-x-reverse depth-pill-3d">
+                    <div class="w-12 h-12 bg-tech-blue/20 text-tech-accent rounded-xl flex items-center justify-center text-xl font-bold border border-tech-blue/30">
+                        <i class="fas fa-shopping-basket"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs text-gray-400 font-bold">إجمالي الطلبات</p>
+                        <h4 id="statTotalOrders" class="text-xl font-black text-white">0</h4>
+                    </div>
+                </div>
+                <div class="glass-panel p-5 rounded-2xl border border-gray-800 flex items-center space-x-4 space-x-reverse depth-pill-3d">
+                    <div class="w-12 h-12 bg-amber-500/20 text-amber-400 rounded-xl flex items-center justify-center text-xl font-bold border border-amber-500/30">
+                        <i class="fas fa-mobile"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs text-gray-400 font-bold">الأجهزة بالمتجر</p>
+                        <h4 id="statTotalProducts" class="text-xl font-black text-white">0</h4>
+                    </div>
+                </div>
+                <div class="glass-panel p-5 rounded-2xl border border-gray-800 flex items-center space-x-4 space-x-reverse depth-pill-3d">
+                    <div class="w-12 h-12 bg-purple-500/20 text-purple-400 rounded-xl flex items-center justify-center text-xl font-bold border border-purple-500/30">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs text-gray-400 font-bold">العملاء المسجلين</p>
+                        <h4 id="statTotalUsers" class="text-xl font-black text-white">0</h4>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Admin Grid Layout -->
+            <div class="grid lg:grid-cols-3 gap-8">
+                <!-- Form: Add New Product -->
+                <div class="lg:col-span-1 glass-panel p-6 rounded-3xl border border-gray-800 h-fit shadow-xl">
+                    <h3 class="text-lg font-bold text-white mb-4 border-b border-gray-800 pb-2 flex items-center justify-between">
+                        <span>إضافة جهاز / منتج جديد</span>
+                        <i class="fas fa-plus-circle text-tech-accent"></i>
+                    </h3>
+                    <form id="addProductForm" onsubmit="handleAddNewProduct(event)" class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-bold text-gray-300 mb-1">اسم الجهاز / المنتج</label>
+                            <input type="text" id="newTitle" required placeholder="مثال: iPhone 15 Pro Max 256GB" class="w-full bg-tech-dark border border-gray-700 rounded-xl p-2.5 text-xs text-white focus:outline-none focus:border-tech-accent">
+                        </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-bold text-gray-300 mb-1">الفئة</label>
+                                <select id="newCategory" required class="w-full bg-tech-dark border border-gray-700 rounded-xl p-2.5 text-xs text-white focus:outline-none">
+                                    <option value="آيفون">آيفون Apple</option>
+                                    <option value="موبايلات">موبايل أندرويد</option>
+                                    <option value="لابتوب">لابتوب / بوك</option>
+                                    <option value="إكسسوارات">إكسسوارات</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-gray-300 mb-1">الماركة / نوع الموبايل</label>
+                                <select id="newMaterial" onchange="toggleCustomBrandField()" required class="w-full bg-tech-dark border border-gray-700 rounded-xl p-2.5 text-xs text-white focus:outline-none focus:border-tech-accent">
+                                    <option value="أبل Apple">أبل Apple</option>
+                                    <option value="سامسونج Samsung">سامسونج Samsung</option>
+                                    <option value="شاومي Xiaomi">شاومي Xiaomi</option>
+                                    <option value="ريلمي Realme">ريلمي Realme</option>
+                                    <option value="أوبو OPPO">أوبو OPPO</option>
+                                    <option value="فيفو Vivo">فيفو Vivo</option>
+                                    <option value="هونر Honor">هونر Honor</option>
+                                    <option value="ون بلس OnePlus">ون بلس OnePlus</option>
+                                    <option value="جوجل بكسل Google Pixel">جوجل بكسل Google Pixel</option>
+                                    <option value="إنفينيكس Infinix">إنفينيكس Infinix</option>
+                                    <option value="تكنو Tecno">تكنو Tecno</option>
+                                    <option value="موتورولا Motorola">موتورولا Motorola</option>
+                                    <option value="أنكر Anker">أنكر Anker</option>
+                                    <option value="ديل Dell / HP">ديل Dell / HP</option>
+                                    <option value="كتابة يدوية">كتابة يدوية (أدخل نوع موبايل أندرويد)</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div id="customBrandContainer" class="hidden">
+                            <label class="block text-xs font-bold text-tech-accent mb-1">اكتب نوع / ماركة الموبايل الأندرويد يدويًا</label>
+                            <input type="text" id="newCustomBrand" placeholder="مثال: Samsung Galaxy A55 أو Xiaomi Redmi Note 13..." class="w-full bg-tech-dark border border-tech-accent/60 rounded-xl p-2.5 text-xs text-white focus:outline-none">
+                        </div>
+                        <div class="grid grid-cols-3 gap-3">
+                            <div>
+                                <label class="block text-xs font-bold text-gray-300 mb-1">السعر (ج.م)</label>
+                                <input type="number" id="newPrice" min="1" required placeholder="54000" class="w-full bg-tech-dark border border-gray-700 rounded-xl p-2.5 text-xs text-white">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-gray-300 mb-1">السعر القديم</label>
+                                <input type="number" id="newOldPrice" placeholder="58000" class="w-full bg-tech-dark border border-gray-700 rounded-xl p-2.5 text-xs text-white">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-gray-300 mb-1">الكمية بالمخزون</label>
+                                <input type="number" id="newStock" min="0" required value="5" placeholder="5" class="w-full bg-tech-dark border border-gray-700 rounded-xl p-2.5 text-xs text-white">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-gray-300 mb-1">رابط صورة المنتج (URL)</label>
+                            <input type="url" id="newImageUrl" placeholder="https://images.unsplash.com/..." class="w-full bg-tech-dark border border-gray-700 rounded-xl p-2.5 text-xs text-white">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-gray-300 mb-1">وصف المنتج والمواصفات</label>
+                            <textarea id="newDesc" rows="2" placeholder="المساحة، اللون، الضمان والمواصفات..." class="w-full bg-tech-dark border border-gray-700 rounded-xl p-2.5 text-xs text-white"></textarea>
+                        </div>
+                        <button type="submit" class="w-full bg-gradient-to-r from-tech-blue to-tech-accent text-tech-dark font-black py-3 rounded-xl shadow-lg hover:opacity-95 transition">
+                            نشر المنتج بالمتجر
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Inventory, Orders Log & Customers Management View -->
+                <div class="lg:col-span-2 space-y-8">
+                    <!-- Inventory / Stock Management View -->
+                    <div class="glass-panel p-6 rounded-3xl border border-gray-800 shadow-xl">
+                        <div class="flex justify-between items-center mb-4 border-b border-gray-800 pb-2">
+                            <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                                <i class="fas fa-warehouse text-tech-accent"></i>
+                                <span>إدارة مخزون الأجهزة</span>
+                            </h3>
+                            <span id="totalStockBadge" class="text-xs font-bold bg-tech-dark text-tech-accent border border-tech-accent/30 px-3 py-1 rounded-full">إجمالي القطع: 0</span>
+                        </div>
+
+                        <div id="inventoryList" class="space-y-3 max-h-[360px] overflow-y-auto pr-1"></div>
+                    </div>
+
+                    <!-- Orders View -->
+                    <div class="glass-panel p-6 rounded-3xl border border-gray-800 shadow-xl">
+                        <div class="flex justify-between items-center mb-4 border-b border-gray-800 pb-2">
+                            <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                                <i class="fas fa-truck text-tech-accent"></i>
+                                <span>جدول الطلبات الواردة</span>
+                            </h3>
+                            <button onclick="clearOrdersLog()" class="text-xs text-red-400 hover:underline">مسح سجل الطلبات</button>
+                        </div>
+
+                        <div id="ordersList" class="space-y-4 max-h-[400px] overflow-y-auto pr-1"></div>
+                    </div>
+
+                    <!-- Customers List View -->
+                    <div class="glass-panel p-6 rounded-3xl border border-gray-800 shadow-xl">
+                        <h3 class="text-lg font-bold text-white mb-4 border-b border-gray-800 pb-2 flex items-center gap-2">
+                            <i class="fas fa-user-friends text-tech-accent"></i>
+                            <span>عملاء Top Line Store المسجلين</span>
+                        </h3>
+                        <div id="usersList" class="space-y-2 max-h-[250px] overflow-y-auto"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Slide-over Cart Drawer -->
+    <div id="cartOverlay" onclick="toggleCartDrawer()" class="fixed inset-0 bg-black/70 backdrop-blur-md z-50 transition-opacity opacity-0 pointer-events-none"></div>
+    <aside id="cartDrawer" class="fixed top-0 left-0 h-full w-full sm:w-96 bg-tech-card z-50 shadow-2xl transition-transform transform -translate-x-full duration-300 flex flex-col border-r border-gray-800">
+        <!-- Cart Header -->
+        <div class="p-5 border-b border-gray-800 flex items-center justify-between bg-tech-dark">
+            <div class="flex items-center space-x-3 space-x-reverse">
+                <i class="fas fa-shopping-bag text-tech-accent text-xl"></i>
+                <h3 class="font-bold text-lg text-white">سلة مشتريات Top Line</h3>
+            </div>
+            <button onclick="toggleCartDrawer()" class="w-8 h-8 rounded-full bg-gray-800 hover:bg-gray-700 flex items-center justify-center text-gray-300 transition">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+
+        <!-- Cart Items Scroll Area -->
+        <div id="cartItemsContainer" class="flex-grow overflow-y-auto p-4 space-y-4"></div>
+
+        <!-- Cart Footer -->
+        <div class="p-5 border-t border-gray-800 bg-tech-dark space-y-4">
+            <div class="space-y-2">
+                <div class="flex justify-between text-xs text-gray-400">
+                    <span>المجموع الفرعي</span>
+                    <span id="cartSubtotal" class="font-bold text-white">0 ج.م</span>
+                </div>
+                <div class="flex justify-between text-xs text-gray-400">
+                    <span>الشحن والتسليم</span>
+                    <span class="text-tech-accent font-bold">حسب العنوان والمنطقة</span>
+                </div>
+                <div class="flex justify-between text-base font-black text-white border-t border-gray-800 pt-2">
+                    <span>الإجمالي الكلي</span>
+                    <span id="cartTotal" class="text-tech-accent text-xl">0 ج.م</span>
+                </div>
+            </div>
+
+            <button onclick="handleCheckoutClick()" id="checkoutBtn" disabled class="w-full bg-gradient-to-r from-tech-blue to-tech-accent disabled:opacity-40 text-tech-dark font-black py-3.5 rounded-xl shadow-lg transition text-center block">
+                متابعة الشراء وإتمام الطلب
+            </button>
+        </div>
+    </aside>
+
+    <!-- Authentication Modal (Login / Register) -->
+    <div id="authModal" class="fixed inset-0 bg-black/70 backdrop-blur-md z-50 flex items-center justify-center p-4 opacity-0 pointer-events-none transition-opacity duration-300">
+        <div class="glass-panel w-full max-w-md rounded-3xl overflow-hidden shadow-2xl relative p-6 sm:p-8 transform scale-95 transition-transform duration-300 border border-gray-700" id="authModalBox">
+            <button onclick="closeAuthModal()" class="absolute top-4 left-4 w-8 h-8 bg-gray-800 hover:bg-gray-700 rounded-full flex items-center justify-center text-gray-300">
+                <i class="fas fa-times"></i>
+            </button>
+
+            <!-- Login Form (Phone or Admin Email + Password) -->
+            <div id="loginFormContainer">
+                <div class="text-center mb-6">
+                    <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-tech-blue to-tech-accent text-tech-dark text-xl font-black mx-auto flex items-center justify-center mb-2 shadow-lg">
+                        <i class="fas fa-mobile-screen-button"></i>
+                    </div>
+                    <h3 class="text-2xl font-black text-white">تسجيل الدخول</h3>
+                    <p class="text-xs text-gray-400 mt-1">سجل دخولك برقم الموبايل وكلمة السر (أو حساب الإدارة)</p>
+                </div>
+
+                <form onsubmit="handleLogin(event)" class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-bold text-gray-300 mb-1">رقم الموبايل</label>
+                        <input type="text" id="loginIdentifier" required placeholder="010xxxxxxxx أو بريد الإدارة" class="w-full bg-tech-dark border border-gray-700 rounded-xl p-3 text-xs text-white focus:outline-none focus:border-tech-accent">
+                    </div>
+                    <div>
+                        <div class="flex items-center justify-between mb-1">
+                            <label class="block text-xs font-bold text-gray-300">كلمة السر</label>
+                            <button type="button" onclick="openForgotPasswordModal()" class="text-[11px] text-tech-accent hover:underline font-bold">نسيت كلمة السر؟</button>
+                        </div>
+                        <input type="password" id="loginPassword" required placeholder="••••••••" class="w-full bg-tech-dark border border-gray-700 rounded-xl p-3 text-xs text-white focus:outline-none focus:border-tech-accent">
+                    </div>
+
+                    <button type="submit" class="w-full bg-gradient-to-r from-tech-blue to-tech-accent text-tech-dark font-black py-3.5 rounded-xl shadow-lg transition">
+                        تسجيل الدخول
+                    </button>
+                </form>
+
+                <div class="mt-4 text-center text-xs text-gray-400">
+                    ليس لديك حساب؟
+                    <button onclick="toggleAuthForms('register')" class="text-tech-accent font-bold underline mr-1">إنشاء حساب جديد بالرقم</button>
+                </div>
+            </div>
+
+            <!-- Register Form -->
+            <div id="registerFormContainer" class="hidden">
+                <div class="text-center mb-6">
+                    <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-tech-blue to-tech-accent text-tech-dark text-xl font-black mx-auto flex items-center justify-center mb-2 shadow-lg">
+                        <i class="fas fa-user-plus"></i>
+                    </div>
+                    <h3 class="text-2xl font-black text-white">إنشاء حساب جديد</h3>
+                    <p class="text-xs text-gray-400 mt-1">أدخل بياناتك لإنشاء حسابك في Top Line Store</p>
+                </div>
+
+                <div id="registerError" role="alert" aria-live="polite" class="hidden mb-4 p-3 rounded-xl border border-red-500/40 bg-red-500/10 text-red-300 text-xs font-bold"></div>
+
+                <form id="registerStep1Form" onsubmit="handleRegister(event)" class="space-y-3">
+                    <div>
+                        <label class="block text-xs font-bold text-gray-300 mb-1">الاسم بالكامل</label>
+                        <input type="text" id="regName" required maxlength="100" placeholder="اكتب الاسم بالكامل" class="w-full bg-tech-dark border border-gray-700 rounded-xl p-3 text-xs text-white focus:outline-none focus:border-tech-accent">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-300 mb-1">رقم الموبايل</label>
+                        <input type="tel" id="regPhone" required maxlength="15" placeholder="010xxxxxxxx" dir="ltr" class="w-full bg-tech-dark border border-gray-700 rounded-xl p-3 text-xs text-white text-right focus:outline-none focus:border-tech-accent">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-300 mb-1">كلمة السر</label>
+                        <input type="password" id="regPassword" required minlength="6" placeholder="6 أحرف على الأقل" class="w-full bg-tech-dark border border-gray-700 rounded-xl p-3 text-xs text-white focus:outline-none focus:border-tech-accent">
+                    </div>
+
+                    <div id="regRecaptchaContainer" class="flex justify-center pt-1"></div>
+                    <button id="registerSubmitBtn" type="submit" class="w-full bg-gradient-to-r from-tech-blue to-tech-accent text-tech-dark font-black py-3.5 rounded-xl shadow-lg transition mt-2">
+                        إرسال كود التحقق وإنشاء الحساب
+                    </button>
+                </form>
+
+                <!-- OTP Verification Form for Registration -->
+                <form id="registerOtpForm" onsubmit="handleVerifyRegisterOtp(event)" class="hidden space-y-3">
+                    <div class="p-3 rounded-xl bg-tech-dark/90 border border-tech-accent/30 text-xs text-gray-300 space-y-1">
+                        <p class="font-bold text-tech-accent">تم إرسال كود التحقق عبر Firebase إلى:</p>
+                        <p id="regOtpTargetPhone" dir="ltr" class="font-mono text-white text-left"></p>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-300 mb-1">كود التحقق (OTP)</label>
+                        <input type="text" id="regOtpCode" required maxlength="6" inputmode="numeric" dir="ltr" placeholder="123456" class="w-full bg-tech-dark border border-gray-700 rounded-xl p-3 text-sm font-mono tracking-widest text-center text-white focus:outline-none focus:border-tech-accent">
+                    </div>
+                    <button id="regVerifyOtpBtn" type="submit" class="w-full bg-gradient-to-r from-tech-blue to-tech-accent text-tech-dark font-black py-3.5 rounded-xl shadow-lg transition">
+                        تأكيد الكود وإتمام إنشاء الحساب
+                    </button>
+                    <div class="flex items-center justify-between text-xs pt-1">
+                        <button type="button" onclick="resetRegistrationOtpStep()" class="text-gray-400 hover:text-white underline">تعديل البيانات</button>
+                        <button type="button" id="resendRegOtpBtn" onclick="resendRegistrationOtp()" class="text-tech-accent hover:underline font-bold">إعادة إرسال الكود</button>
+                    </div>
+                </form>
+
+                <div class="mt-4 text-center text-xs text-gray-400">
+                    لديك حساب بالفعل؟
+                    <button onclick="toggleAuthForms('login')" class="text-tech-accent font-bold underline mr-1">تسجيل الدخول</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Trusted Device / Admin OTP Verification Modal -->
+    <div id="deviceOtpModal" class="fixed inset-0 bg-black/75 backdrop-blur-md z-50 flex items-center justify-center p-4 opacity-0 pointer-events-none transition-opacity duration-300">
+        <div class="glass-panel w-full max-w-md rounded-3xl overflow-hidden shadow-2xl relative p-6 sm:p-8 border border-tech-accent/40 transform scale-95 transition-transform duration-300" id="deviceOtpModalBox">
+            <button onclick="closeDeviceOtpModal()" class="absolute top-4 left-4 w-8 h-8 bg-gray-800 hover:bg-gray-700 rounded-full flex items-center justify-center text-gray-300">
+                <i class="fas fa-times"></i>
+            </button>
+            <div class="text-center mb-5">
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-purple-600 to-tech-accent text-white text-xl font-black mx-auto flex items-center justify-center mb-2 shadow-lg">
+                    <i class="fas fa-shield-halved"></i>
+                </div>
+                <h3 class="text-xl font-black text-white">تحقق الأمان لجهاز جديد</h3>
+                <p id="deviceOtpSubtitle" class="text-xs text-gray-400 mt-1">تم رصد دخول من جهاز غير موثوق. أدخل كود Firebase المرسل إلى رقمك.</p>
+            </div>
+            <div id="deviceOtpError" role="alert" class="hidden mb-3 p-3 rounded-xl border border-red-500/40 bg-red-500/10 text-red-300 text-xs font-bold"></div>
+            <form onsubmit="handleVerifyDeviceOtp(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-gray-300 mb-1">كود التحقق (6 أرقام)</label>
+                    <input type="text" id="deviceOtpCode" required maxlength="6" inputmode="numeric" dir="ltr" placeholder="••••••" class="w-full bg-tech-dark border border-gray-700 rounded-xl p-3 text-sm font-mono tracking-widest text-center text-white focus:outline-none focus:border-tech-accent">
+                </div>
+                <div id="deviceOtpRecaptchaContainer" class="flex justify-center"></div>
+                <button id="verifyDeviceOtpBtn" type="submit" class="w-full bg-gradient-to-r from-tech-blue to-tech-accent text-tech-dark font-black py-3.5 rounded-xl shadow-lg transition">
+                    تأكيد الكود وتسجيل الدخول
+                </button>
+                <div class="text-center">
+                    <button type="button" onclick="resendDeviceOtp()" class="text-xs text-tech-accent hover:underline font-bold">إعادة إرسال كود Firebase</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Forgot Password Modal via Firebase Phone OTP -->
+    <div id="forgotPasswordModal" class="fixed inset-0 bg-black/75 backdrop-blur-md z-50 flex items-center justify-center p-4 opacity-0 pointer-events-none transition-opacity duration-300">
+        <div class="glass-panel w-full max-w-md rounded-3xl overflow-hidden shadow-2xl relative p-6 sm:p-8 border border-tech-accent/40 transform scale-95 transition-transform duration-300" id="forgotPasswordModalBox">
+            <button onclick="closeForgotPasswordModal()" class="absolute top-4 left-4 w-8 h-8 bg-gray-800 hover:bg-gray-700 rounded-full flex items-center justify-center text-gray-300">
+                <i class="fas fa-times"></i>
+            </button>
+            <div class="text-center mb-5">
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-tech-blue to-tech-accent text-tech-dark text-xl font-black mx-auto flex items-center justify-center mb-2 shadow-lg">
+                    <i class="fas fa-key"></i>
+                </div>
+                <h3 class="text-xl font-black text-white">استعادة كلمة السر</h3>
+                <p class="text-xs text-gray-400 mt-1">أدخل رقم الموبايل المسجل لاستلام كود التحقق وتعيين كلمة سر جديدة</p>
+            </div>
+            <div id="forgotError" role="alert" class="hidden mb-3 p-3 rounded-xl border border-red-500/40 bg-red-500/10 text-red-300 text-xs font-bold"></div>
+
+            <!-- Step 1: Request OTP -->
+            <form id="forgotStep1Form" onsubmit="handleSendForgotOtp(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-gray-300 mb-1">رقم الموبايل المسجل</label>
+                    <input type="tel" id="forgotPhone" required maxlength="15" dir="ltr" placeholder="01097071434" class="w-full bg-tech-dark border border-gray-700 rounded-xl p-3 text-xs text-white text-right focus:outline-none focus:border-tech-accent">
+                </div>
+                <div id="forgotRecaptchaContainer" class="flex justify-center"></div>
+                <button id="sendForgotOtpBtn" type="submit" class="w-full bg-gradient-to-r from-tech-blue to-tech-accent text-tech-dark font-black py-3.5 rounded-xl shadow-lg transition">
+                    إرسال كود التحقق
+                </button>
+            </form>
+
+            <!-- Step 2: Verify OTP & Set New Password -->
+            <form id="forgotStep2Form" onsubmit="handleResetPasswordWithOtp(event)" class="hidden space-y-3">
+                <div>
+                    <label class="block text-xs font-bold text-gray-300 mb-1">كود التحقق المرسل</label>
+                    <input type="text" id="forgotOtpCode" required maxlength="6" inputmode="numeric" dir="ltr" placeholder="123456" class="w-full bg-tech-dark border border-gray-700 rounded-xl p-3 text-sm font-mono tracking-widest text-center text-white focus:outline-none focus:border-tech-accent">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-gray-300 mb-1">كلمة السر الجديدة</label>
+                    <input type="password" id="forgotNewPassword" required minlength="6" placeholder="أدخل كلمة سر جديدة (6 أحرف فأكثر)" class="w-full bg-tech-dark border border-gray-700 rounded-xl p-3 text-xs text-white focus:outline-none focus:border-tech-accent">
+                </div>
+                <button id="resetPassConfirmBtn" type="submit" class="w-full bg-gradient-to-r from-tech-blue to-tech-accent text-tech-dark font-black py-3.5 rounded-xl shadow-lg transition">
+                    تأكيد الكود وتغيير كلمة السر
+                </button>
+            </form>
+        </div>
+    </div>
+
+        <!-- Checkout Modal -->
+    <div id="checkoutModal" class="fixed inset-0 bg-black/70 backdrop-blur-md z-50 flex items-center justify-center p-4 opacity-0 pointer-events-none transition-opacity duration-300">
+        <div class="glass-panel w-full max-w-xl rounded-3xl overflow-hidden shadow-2xl relative p-6 sm:p-8 max-h-[90vh] overflow-y-auto border border-gray-700">
+            <button onclick="closeCheckoutModal()" class="absolute top-4 left-4 w-8 h-8 bg-gray-800 hover:bg-gray-700 rounded-full flex items-center justify-center text-gray-300">
+                <i class="fas fa-times"></i>
+            </button>
+
+            <div id="checkoutFormStep">
+                <h3 class="text-xl font-bold text-white mb-4 border-b border-gray-800 pb-2 flex items-center gap-2">
+                    <i class="fas fa-shipping-fast text-tech-accent"></i>
+                    <span>تفاصيل بيانات التوصيل والتأكيد</span>
+                </h3>
+
+                <form onsubmit="processCheckout(event)" class="space-y-4">
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold text-gray-300 mb-1">اسم المستلم</label>
+                            <input type="text" id="shipName" required class="w-full bg-tech-dark border border-gray-700 rounded-xl p-2.5 text-xs text-white">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-gray-300 mb-1">رقم الهاتف</label>
+                            <input type="tel" id="shipPhone" required placeholder="010xxxxxxx" class="w-full bg-tech-dark border border-gray-700 rounded-xl p-2.5 text-xs text-white">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-300 mb-1">المحافظة والعنوان التفصيلي</label>
+                        <textarea id="shipAddress" required rows="2" placeholder="الفيصل، الجيزة / اسم الشارع المبنى والتفاصيل..." class="w-full bg-tech-dark border border-gray-700 rounded-xl p-2.5 text-xs text-white"></textarea>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-300 mb-1">اسم السيلز الذي رشحك (Referred Sales - اختياري)</label>
+                        <input type="text" id="referredSales" placeholder="اكتب اسم مندوب المبيعات إن وُجد (اختياري)" class="w-full bg-tech-dark border border-gray-700 rounded-xl p-2.5 text-xs text-white focus:outline-none focus:border-tech-accent">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-gray-300 mb-2">طريقة الدفع</label>
+                        <div class="grid grid-cols-2 gap-3">
+                            <label class="border border-gray-700 p-3 rounded-xl flex items-center space-x-2 space-x-reverse cursor-pointer hover:bg-tech-dark">
+                                <input type="radio" name="paymentMethod" value="cod" checked class="accent-tech-accent">
+                                <span class="text-xs font-bold text-gray-200">الدفع عند الاستلام (COD)</span>
+                            </label>
+                            <label class="border border-gray-700 p-3 rounded-xl flex items-center space-x-2 space-x-reverse cursor-pointer hover:bg-tech-dark">
+                                <input type="radio" name="paymentMethod" value="instapay" class="accent-tech-accent">
+                                <span class="text-xs font-bold text-gray-200">InstaPay / كارت محفظة</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="bg-tech-dark p-4 rounded-xl space-y-1.5 border border-gray-800">
+                        <div class="flex justify-between text-xs text-gray-400">
+                            <span>إجمالي الأجهزة:</span>
+                            <span id="checkoutSubtotal" class="text-white">0 ج.م</span>
+                        </div>
+                        <div class="flex justify-between text-xs text-gray-400">
+                            <span>الشحن والتسليم:</span>
+                            <span class="text-tech-accent font-bold text-xs">حسب العنوان والمنطقة</span>
+                        </div>
+                        <div class="flex justify-between text-sm font-black text-white border-t border-gray-800 pt-1.5">
+                            <span>المبلغ الإجمالي المطلوب:</span>
+                            <span id="checkoutFinalTotal" class="text-tech-accent text-base">0 ج.م</span>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="w-full bg-gradient-to-r from-tech-blue to-tech-accent text-tech-dark font-black py-3.5 rounded-xl shadow-lg transition">
+                        تأكيد طلب الأجهزة الآن
+                    </button>
+                </form>
+            </div>
+
+            <!-- Checkout Success / Receipt View -->
+            <div id="checkoutReceiptStep" class="hidden text-center py-4 space-y-4">
+                <div class="w-16 h-16 bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 rounded-full flex items-center justify-center text-3xl mx-auto">
+                    <i class="fas fa-check"></i>
+                </div>
+                <h3 class="text-2xl font-black text-white">تم إرسال طلبك بنجاح!</h3>
+                <p class="text-xs text-gray-400">شكراً لتسوقك من Top Line Store. رقم الطلب الخاص بك:</p>
+                <div id="receiptOrderId" class="inline-block bg-tech-dark font-mono font-bold text-tech-accent px-4 py-1.5 rounded-lg border border-gray-700">
+                    #ORD-0000
+                </div>
+
+                <div class="text-right bg-tech-dark p-4 rounded-2xl border border-gray-800 text-xs space-y-2 max-h-48 overflow-y-auto" id="receiptSummary"></div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <button onclick="closeCheckoutModal(); switchTab('orders');" class="w-full bg-gradient-to-r from-tech-blue to-tech-accent text-tech-dark font-black py-3 rounded-xl shadow transition">
+                        متابعة حالة الشحن
+                    </button>
+                    <button onclick="closeCheckoutModal()" class="w-full glass-panel text-white font-bold py-3 rounded-xl hover:bg-white/10 transition border border-gray-700">
+                        العودة للمتجر
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Product Modal (Admin) -->
+    <div id="editProductModal" class="fixed inset-0 bg-black/70 backdrop-blur-md z-50 flex items-center justify-center p-4 opacity-0 pointer-events-none transition-opacity duration-300">
+        <div class="glass-panel w-full max-w-lg rounded-3xl overflow-hidden shadow-2xl relative p-6 sm:p-8 max-h-[90vh] overflow-y-auto border border-tech-accent/40 transform scale-95 transition-transform duration-300" id="editProductModalBox">
+            <button onclick="closeEditProductModal()" class="absolute top-4 left-4 w-8 h-8 bg-gray-800 hover:bg-gray-700 rounded-full flex items-center justify-center text-gray-300">
+                <i class="fas fa-times"></i>
+            </button>
+
+            <h3 class="text-xl font-black text-white mb-4 border-b border-gray-800 pb-2 flex items-center gap-2">
+                <i class="fas fa-edit text-tech-accent"></i>
+                <span>تعديل بيانات المنتج</span>
+            </h3>
+
+            <form id="editProductForm" onsubmit="handleSaveProductEdit(event)" class="space-y-4">
+                <input type="hidden" id="editProdId">
+                <div>
+                    <label class="block text-xs font-bold text-gray-300 mb-1">اسم الجهاز / المنتج</label>
+                    <input type="text" id="editTitle" required class="w-full bg-tech-dark border border-gray-700 rounded-xl p-2.5 text-xs text-white focus:outline-none focus:border-tech-accent">
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-gray-300 mb-1">الفئة</label>
+                        <select id="editCategory" required class="w-full bg-tech-dark border border-gray-700 rounded-xl p-2.5 text-xs text-white focus:outline-none focus:border-tech-accent">
+                            <option value="آيفون">آيفون Apple</option>
+                            <option value="أندرويد">أندرويد</option>
+                            <option value="موبايلات">موبايل أندرويد</option>
+                            <option value="لابتوب">لابتوب / بوك</option>
+                            <option value="إكسسوارات">إكسسوارات</option>
+                            <option value="العروض">العروض</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-300 mb-1">الماركة / نوع الموبايل</label>
+                        <select id="editMaterial" onchange="toggleEditCustomBrandField()" required class="w-full bg-tech-dark border border-gray-700 rounded-xl p-2.5 text-xs text-white focus:outline-none focus:border-tech-accent">
+                            <option value="أبل Apple">أبل Apple</option>
+                            <option value="سامسونج Samsung">سامسونج Samsung</option>
+                            <option value="شاومي Xiaomi">شاومي Xiaomi</option>
+                            <option value="ريلمي Realme">ريلمي Realme</option>
+                            <option value="أوبو OPPO">أوبو OPPO</option>
+                            <option value="فيفو Vivo">فيفو Vivo</option>
+                            <option value="هونر Honor">هونر Honor</option>
+                            <option value="ون بلس OnePlus">ون بلس OnePlus</option>
+                            <option value="جوجل بكسل Google Pixel">جوجل بكسل Google Pixel</option>
+                            <option value="إنفينيكس Infinix">إنفينيكس Infinix</option>
+                            <option value="تكنو Tecno">تكنو Tecno</option>
+                            <option value="موتورولا Motorola">موتورولا Motorola</option>
+                            <option value="أنكر Anker">أنكر Anker</option>
+                            <option value="ديل Dell / HP">ديل Dell / HP</option>
+                            <option value="كتابة يدوية">كتابة يدوية (ماركة / نوع مخصص)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div id="editCustomBrandContainer" class="hidden">
+                    <label class="block text-xs font-bold text-tech-accent mb-1">اكتب الماركة / نوع المنتج يدويًا</label>
+                    <input type="text" id="editCustomBrand" class="w-full bg-tech-dark border border-tech-accent/60 rounded-xl p-2.5 text-xs text-white focus:outline-none">
+                </div>
+
+                <div class="grid grid-cols-3 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-gray-300 mb-1">السعر (ج.م)</label>
+                        <input type="number" id="editPrice" min="1" required class="w-full bg-tech-dark border border-gray-700 rounded-xl p-2.5 text-xs text-white">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-300 mb-1">السعر القديم</label>
+                        <input type="number" id="editOldPrice" min="0" class="w-full bg-tech-dark border border-gray-700 rounded-xl p-2.5 text-xs text-white">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-300 mb-1">الكمية بالمخزون</label>
+                        <input type="number" id="editStock" min="0" required class="w-full bg-tech-dark border border-gray-700 rounded-xl p-2.5 text-xs text-white">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-gray-300 mb-1">التقييم (من 5)</label>
+                        <input type="number" id="editRating" step="0.1" min="0" max="5" class="w-full bg-tech-dark border border-gray-700 rounded-xl p-2.5 text-xs text-white">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-300 mb-1">عدد التقييمات</label>
+                        <input type="number" id="editReviewsCount" min="0" class="w-full bg-tech-dark border border-gray-700 rounded-xl p-2.5 text-xs text-white">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-gray-300 mb-1">رابط صورة المنتج (URL)</label>
+                    <input type="url" id="editImageUrl" required class="w-full bg-tech-dark border border-gray-700 rounded-xl p-2.5 text-xs text-white">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-gray-300 mb-1">وصف المنتج والمواصفات</label>
+                    <textarea id="editDesc" rows="3" class="w-full bg-tech-dark border border-gray-700 rounded-xl p-2.5 text-xs text-white"></textarea>
+                </div>
+
+                <div class="flex gap-3 pt-2">
+                    <button type="submit" class="flex-1 bg-gradient-to-r from-tech-blue to-tech-accent text-tech-dark font-black py-3 rounded-xl shadow-lg hover:opacity-95 transition">
+                        حفظ التعديلات
+                    </button>
+                    <button type="button" onclick="closeEditProductModal()" class="px-5 glass-panel text-gray-300 font-bold py-3 rounded-xl hover:bg-white/10 transition border border-gray-700">
+                        إلغاء
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-tech-dark text-white border-t border-gray-800 pt-14 pb-8 relative z-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
+                <div class="space-y-3">
+                    <div class="flex items-center space-x-3 space-x-reverse">
+                        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-tech-blue to-tech-accent text-tech-dark flex items-center justify-center font-black text-xl">
+                            <i class="fab fa-apple"></i>
+                        </div>
+                        <span class="text-xl font-black text-white tracking-wide">Top Line Store</span>
+                    </div>
+                    <p class="text-xs text-gray-400 leading-relaxed">
+                        الوجهة المتخصصة للأجهزة الذكية والأبل، الآيفون، لابتوبات الألعاب، والإكسسوارات الأصلية مع خدمة الضمان والشحن السريع.
+                    </p>
+                </div>
+
+                <div>
+                    <h4 class="font-bold text-tech-accent mb-3 text-xs tracking-wider">الأقسام السريعة</h4>
+                    <ul class="space-y-2 text-xs text-gray-400">
+                        <li><a href="#" onclick="filterByCategory('آيفون', this)" class="hover:text-tech-accent transition">أجهزة iPhone الأصلية</a></li>
+                        <li><a href="#" onclick="filterByCategory('أندرويد', this)" class="hover:text-tech-accent transition">هواتف أندرويد وأبل (سامسونج، شاومي، آيفون)</a></li>
+                        <li><a href="#" onclick="filterByCategory('لابتوب', this)" class="hover:text-tech-accent transition">لابتوبات أعمال وألعاب</a></li>
+                        <li><a href="#" onclick="filterByCategory('إكسسوارات', this)" class="hover:text-tech-accent transition">شواحن وسماعات أنكر وأبل</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="font-bold text-tech-accent mb-3 text-xs tracking-wider">خدمة العملاء والضمان</h4>
+                    <ul class="space-y-2 text-xs text-gray-400">
+                        <li><i class="fas fa-truck text-tech-accent ml-1"></i> شحن وتسليم لكافة المحافظات</li>
+                        <li><i class="fas fa-shield-alt text-tech-accent ml-1"></i> جميع المنتجات أصلية بضمان</li>
+                        <li><i class="fas fa-undo text-tech-accent ml-1"></i> استبدال فوري عند وجود عيوب صناعة</li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="font-bold text-tech-accent mb-3 text-xs tracking-wider">التواصل مع توب لاين</h4>
+                    <div class="space-y-2.5 text-xs text-gray-400">
+                        <p>
+                            <a href="https://wa.me/201097071434" target="_blank" rel="noopener noreferrer" class="inline-flex items-center hover:text-tech-accent transition font-bold text-gray-200">
+                                <i class="fab fa-whatsapp text-emerald-400 text-base ml-2"></i>
+                                <span dir="ltr">01097071434</span>
+                            </a>
+                        </p>
+                        <p><i class="fas fa-phone-alt text-tech-accent ml-2"></i> <span dir="ltr">01097071434</span></p>
+                        <div class="flex items-center space-x-3 space-x-reverse pt-2 text-lg">
+                            <a href="https://www.facebook.com/share/1ErPmoCoNw/?mibextid=wwXIfr" target="_blank" rel="noopener noreferrer" aria-label="فيسبوك توب لاين" class="w-9 h-9 rounded-xl glass-panel flex items-center justify-center text-[#1877F2] hover:bg-[#1877F2] hover:text-white transition border border-gray-700/70">
+                                <i class="fab fa-facebook-f"></i>
+                            </a>
+                            <a href="https://www.instagram.com/toplinestore5/" target="_blank" rel="noopener noreferrer" aria-label="انستجرام توب لاين" class="w-9 h-9 rounded-xl glass-panel flex items-center justify-center text-pink-400 hover:bg-gradient-to-tr hover:from-amber-500 hover:via-pink-500 hover:to-purple-600 hover:text-white transition border border-gray-700/70">
+                                <i class="fab fa-instagram"></i>
+                            </a>
+                            <a href="https://wa.me/201097071434" target="_blank" rel="noopener noreferrer" aria-label="واتساب توب لاين" class="w-9 h-9 rounded-xl glass-panel flex items-center justify-center text-emerald-400 hover:bg-emerald-500 hover:text-white transition border border-gray-700/70">
+                                <i class="fab fa-whatsapp"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="border-t border-gray-800/80 pt-6 text-center text-xs text-gray-500">
+                جميع الحقوق محفوظة © 2026 لـ <span class="text-tech-accent font-bold">Top Line Store (TopLine Mobile)</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Javascript Core Application State & Logic -->
     <script>
         const INITIAL_PRODUCTS = [
             {
@@ -995,6 +2102,7 @@
                 return;
             }
 
+            // Admin requires Firebase OTP every time logging in from a new/unfamiliar device
             if (foundUser.role === 'admin' && !isDeviceTrustedForUser(foundUser)) {
                 const adminPhone = foundUser.phone || '01097071434';
                 try {
@@ -1057,6 +2165,7 @@
                     return;
                 }
 
+                // Send Firebase Phone OTP once during account creation
                 pendingRegData = { name, phone, password };
                 pendingRegConfirmation = await sendFirebasePhoneOtp(phone, 'regRecaptchaContainer', 'register');
 
@@ -1979,3 +3088,5 @@
             }, 3000);
         }
     </script>
+</body>
+</html>
