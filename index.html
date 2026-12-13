@@ -63,6 +63,7 @@
             perspective: 1600px;
             transform-style: preserve-3d;
         }
+
         .hero-stage-3d {
             perspective: 1800px;
             transform-style: preserve-3d;
@@ -217,7 +218,6 @@
     <!-- Firebase Compat SDKs for Firestore Realtime Sync -->
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 </head>
 <body class="bg-tech-dark min-h-screen flex flex-col justify-between selection:bg-tech-accent selection:text-tech-dark">
 
@@ -688,10 +688,7 @@
                         <input type="text" id="loginIdentifier" required placeholder="010xxxxxxxx أو بريد الإدارة" class="w-full bg-tech-dark border border-gray-700 rounded-xl p-3 text-xs text-white focus:outline-none focus:border-tech-accent">
                     </div>
                     <div>
-                        <div class="flex items-center justify-between mb-1">
-                            <label class="block text-xs font-bold text-gray-300">كلمة السر</label>
-                            <button type="button" onclick="openForgotPasswordModal()" class="text-[11px] text-tech-accent hover:underline font-bold">نسيت كلمة السر؟</button>
-                        </div>
+                        <label class="block text-xs font-bold text-gray-300 mb-1">كلمة السر</label>
                         <input type="password" id="loginPassword" required placeholder="••••••••" class="w-full bg-tech-dark border border-gray-700 rounded-xl p-3 text-xs text-white focus:outline-none focus:border-tech-accent">
                     </div>
 
@@ -732,29 +729,9 @@
                         <input type="password" id="regPassword" required minlength="6" placeholder="6 أحرف على الأقل" class="w-full bg-tech-dark border border-gray-700 rounded-xl p-3 text-xs text-white focus:outline-none focus:border-tech-accent">
                     </div>
 
-                    <div id="regRecaptchaContainer" class="flex justify-center pt-1"></div>
                     <button id="registerSubmitBtn" type="submit" class="w-full bg-gradient-to-r from-tech-blue to-tech-accent text-tech-dark font-black py-3.5 rounded-xl shadow-lg transition mt-2">
-                        إرسال كود التحقق وإنشاء الحساب
+                        إنشاء الحساب
                     </button>
-                </form>
-
-                <!-- OTP Verification Form for Registration -->
-                <form id="registerOtpForm" onsubmit="handleVerifyRegisterOtp(event)" class="hidden space-y-3">
-                    <div class="p-3 rounded-xl bg-tech-dark/90 border border-tech-accent/30 text-xs text-gray-300 space-y-1">
-                        <p class="font-bold text-tech-accent">تم إرسال كود التحقق عبر Firebase إلى:</p>
-                        <p id="regOtpTargetPhone" dir="ltr" class="font-mono text-white text-left"></p>
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold text-gray-300 mb-1">كود التحقق (OTP)</label>
-                        <input type="text" id="regOtpCode" required maxlength="6" inputmode="numeric" dir="ltr" placeholder="123456" class="w-full bg-tech-dark border border-gray-700 rounded-xl p-3 text-sm font-mono tracking-widest text-center text-white focus:outline-none focus:border-tech-accent">
-                    </div>
-                    <button id="regVerifyOtpBtn" type="submit" class="w-full bg-gradient-to-r from-tech-blue to-tech-accent text-tech-dark font-black py-3.5 rounded-xl shadow-lg transition">
-                        تأكيد الكود وإتمام إنشاء الحساب
-                    </button>
-                    <div class="flex items-center justify-between text-xs pt-1">
-                        <button type="button" onclick="resetRegistrationOtpStep()" class="text-gray-400 hover:text-white underline">تعديل البيانات</button>
-                        <button type="button" id="resendRegOtpBtn" onclick="resendRegistrationOtp()" class="text-tech-accent hover:underline font-bold">إعادة إرسال الكود</button>
-                    </div>
                 </form>
 
                 <div class="mt-4 text-center text-xs text-gray-400">
@@ -762,80 +739,6 @@
                     <button onclick="toggleAuthForms('login')" class="text-tech-accent font-bold underline mr-1">تسجيل الدخول</button>
                 </div>
             </div>
-        </div>
-    </div>
-
-    <!-- Trusted Device / Admin OTP Verification Modal -->
-    <div id="deviceOtpModal" class="fixed inset-0 bg-black/75 backdrop-blur-md z-50 flex items-center justify-center p-4 opacity-0 pointer-events-none transition-opacity duration-300">
-        <div class="glass-panel w-full max-w-md rounded-3xl overflow-hidden shadow-2xl relative p-6 sm:p-8 border border-tech-accent/40 transform scale-95 transition-transform duration-300" id="deviceOtpModalBox">
-            <button onclick="closeDeviceOtpModal()" class="absolute top-4 left-4 w-8 h-8 bg-gray-800 hover:bg-gray-700 rounded-full flex items-center justify-center text-gray-300">
-                <i class="fas fa-times"></i>
-            </button>
-            <div class="text-center mb-5">
-                <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-purple-600 to-tech-accent text-white text-xl font-black mx-auto flex items-center justify-center mb-2 shadow-lg">
-                    <i class="fas fa-shield-halved"></i>
-                </div>
-                <h3 class="text-xl font-black text-white">تحقق الأمان لجهاز جديد</h3>
-                <p id="deviceOtpSubtitle" class="text-xs text-gray-400 mt-1">تم رصد دخول من جهاز غير موثوق. أدخل كود Firebase المرسل إلى رقمك.</p>
-            </div>
-            <div id="deviceOtpError" role="alert" class="hidden mb-3 p-3 rounded-xl border border-red-500/40 bg-red-500/10 text-red-300 text-xs font-bold"></div>
-            <form onsubmit="handleVerifyDeviceOtp(event)" class="space-y-4">
-                <div>
-                    <label class="block text-xs font-bold text-gray-300 mb-1">كود التحقق (6 أرقام)</label>
-                    <input type="text" id="deviceOtpCode" required maxlength="6" inputmode="numeric" dir="ltr" placeholder="••••••" class="w-full bg-tech-dark border border-gray-700 rounded-xl p-3 text-sm font-mono tracking-widest text-center text-white focus:outline-none focus:border-tech-accent">
-                </div>
-                <div id="deviceOtpRecaptchaContainer" class="flex justify-center"></div>
-                <button id="verifyDeviceOtpBtn" type="submit" class="w-full bg-gradient-to-r from-tech-blue to-tech-accent text-tech-dark font-black py-3.5 rounded-xl shadow-lg transition">
-                    تأكيد الكود وتسجيل الدخول
-                </button>
-                <div class="text-center">
-                    <button type="button" onclick="resendDeviceOtp()" class="text-xs text-tech-accent hover:underline font-bold">إعادة إرسال كود Firebase</button>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <!-- Forgot Password Modal via Firebase Phone OTP -->
-    <div id="forgotPasswordModal" class="fixed inset-0 bg-black/75 backdrop-blur-md z-50 flex items-center justify-center p-4 opacity-0 pointer-events-none transition-opacity duration-300">
-        <div class="glass-panel w-full max-w-md rounded-3xl overflow-hidden shadow-2xl relative p-6 sm:p-8 border border-tech-accent/40 transform scale-95 transition-transform duration-300" id="forgotPasswordModalBox">
-            <button onclick="closeForgotPasswordModal()" class="absolute top-4 left-4 w-8 h-8 bg-gray-800 hover:bg-gray-700 rounded-full flex items-center justify-center text-gray-300">
-                <i class="fas fa-times"></i>
-            </button>
-            <div class="text-center mb-5">
-                <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-tech-blue to-tech-accent text-tech-dark text-xl font-black mx-auto flex items-center justify-center mb-2 shadow-lg">
-                    <i class="fas fa-key"></i>
-                </div>
-                <h3 class="text-xl font-black text-white">استعادة كلمة السر</h3>
-                <p class="text-xs text-gray-400 mt-1">أدخل رقم الموبايل المسجل لاستلام كود التحقق وتعيين كلمة سر جديدة</p>
-            </div>
-            <div id="forgotError" role="alert" class="hidden mb-3 p-3 rounded-xl border border-red-500/40 bg-red-500/10 text-red-300 text-xs font-bold"></div>
-
-            <!-- Step 1: Request OTP -->
-            <form id="forgotStep1Form" onsubmit="handleSendForgotOtp(event)" class="space-y-4">
-                <div>
-                    <label class="block text-xs font-bold text-gray-300 mb-1">رقم الموبايل المسجل</label>
-                    <input type="tel" id="forgotPhone" required maxlength="15" dir="ltr" placeholder="01097071434" class="w-full bg-tech-dark border border-gray-700 rounded-xl p-3 text-xs text-white text-right focus:outline-none focus:border-tech-accent">
-                </div>
-                <div id="forgotRecaptchaContainer" class="flex justify-center"></div>
-                <button id="sendForgotOtpBtn" type="submit" class="w-full bg-gradient-to-r from-tech-blue to-tech-accent text-tech-dark font-black py-3.5 rounded-xl shadow-lg transition">
-                    إرسال كود التحقق
-                </button>
-            </form>
-
-            <!-- Step 2: Verify OTP & Set New Password -->
-            <form id="forgotStep2Form" onsubmit="handleResetPasswordWithOtp(event)" class="hidden space-y-3">
-                <div>
-                    <label class="block text-xs font-bold text-gray-300 mb-1">كود التحقق المرسل</label>
-                    <input type="text" id="forgotOtpCode" required maxlength="6" inputmode="numeric" dir="ltr" placeholder="123456" class="w-full bg-tech-dark border border-gray-700 rounded-xl p-3 text-sm font-mono tracking-widest text-center text-white focus:outline-none focus:border-tech-accent">
-                </div>
-                <div>
-                    <label class="block text-xs font-bold text-gray-300 mb-1">كلمة السر الجديدة</label>
-                    <input type="password" id="forgotNewPassword" required minlength="6" placeholder="أدخل كلمة سر جديدة (6 أحرف فأكثر)" class="w-full bg-tech-dark border border-gray-700 rounded-xl p-3 text-xs text-white focus:outline-none focus:border-tech-accent">
-                </div>
-                <button id="resetPassConfirmBtn" type="submit" class="w-full bg-gradient-to-r from-tech-blue to-tech-accent text-tech-dark font-black py-3.5 rounded-xl shadow-lg transition">
-                    تأكيد الكود وتغيير كلمة السر
-                </button>
-            </form>
         </div>
     </div>
 
@@ -1082,7 +985,7 @@
                                 <span dir="ltr">01097071434</span>
                             </a>
                         </p>
-                        <p><i class="fas fa-phone-alt text-tech-accent ml-2"></i> <span dir="ltr">01097071434</span></p>
+                        <p><i class="fas fa-envelope text-tech-accent ml-2"></i> robertromany020@gmail.com</p>
                         <div class="flex items-center space-x-3 space-x-reverse pt-2 text-lg">
                             <a href="https://www.facebook.com/share/1ErPmoCoNw/?mibextid=wwXIfr" target="_blank" rel="noopener noreferrer" aria-label="فيسبوك توب لاين" class="w-9 h-9 rounded-xl glass-panel flex items-center justify-center text-[#1877F2] hover:bg-[#1877F2] hover:text-white transition border border-gray-700/70">
                                 <i class="fab fa-facebook-f"></i>
@@ -1203,8 +1106,7 @@
         const DEFAULT_ADMIN = {
             id: 'usr_admin',
             name: 'أدمن توب لاين',
-            phone: '01097071434',
-            phoneVerified: true,
+            email: 'RobertRomany@gmail.com',
             password: 'Rr121131@#',
             role: 'admin'
         };
@@ -1823,105 +1725,6 @@
             menu.classList.toggle('hidden');
         }
 
-        let authClient = null;
-        let pendingRegData = null;
-        let pendingRegConfirmation = null;
-        let pendingLoginUser = null;
-        let pendingLoginDeviceId = null;
-        let pendingLoginConfirmation = null;
-        let pendingForgotPhone = null;
-        let pendingForgotUserId = null;
-        let pendingForgotConfirmation = null;
-        let recaptchaVerifiers = {};
-
-        function getAuthInstance() {
-            if (authClient) return authClient;
-            if (typeof firebase !== 'undefined') {
-                const app = firebase.apps.length ? firebase.app() : firebase.initializeApp(firebaseConfig);
-                if (typeof app.auth === 'function') {
-                    authClient = app.auth();
-                    authClient.languageCode = 'ar';
-                }
-            }
-            return authClient;
-        }
-
-        function getOrCreateDeviceId() {
-            let devId = localStorage.getItem('topline_device_id');
-            if (!devId) {
-                devId = 'dev_' + Date.now() + '_' + Math.random().toString(36).slice(2, 10);
-                localStorage.setItem('topline_device_id', devId);
-            }
-            return devId;
-        }
-
-        function isDeviceTrustedForUser(user) {
-            if (!user) return false;
-            const devId = getOrCreateDeviceId();
-            const trustedList = Array.isArray(user.trustedDevices) ? user.trustedDevices : [];
-            return trustedList.includes(devId);
-        }
-
-        function markDeviceTrustedForUser(user) {
-            if (!user) return user;
-            const devId = getOrCreateDeviceId();
-            const trustedList = Array.isArray(user.trustedDevices) ? [...user.trustedDevices] : [];
-            if (!trustedList.includes(devId)) {
-                trustedList.push(devId);
-            }
-            user.trustedDevices = trustedList;
-            const idx = state.users.findIndex(u => u.id === user.id);
-            if (idx > -1) {
-                state.users[idx] = { ...state.users[idx], trustedDevices: trustedList };
-            }
-            syncUserToCloud(user);
-            return user;
-        }
-
-        function toInternationalEgyptPhone(localPhone) {
-            const cleaned = normalizePhoneNumber(localPhone);
-            if (cleaned.startsWith('0') && cleaned.length === 11) {
-                return '+2' + cleaned;
-            }
-            if (localPhone && localPhone.trim().startsWith('+')) {
-                return localPhone.trim();
-            }
-            return '+20' + cleaned;
-        }
-
-        function setupRecaptcha(containerId, keyName) {
-            const auth = getAuthInstance();
-            const container = document.getElementById(containerId);
-            if (!auth || !container || typeof firebase.auth.RecaptchaVerifier !== 'function') return null;
-
-            if (recaptchaVerifiers[keyName]) {
-                try {
-                    recaptchaVerifiers[keyName].clear();
-                } catch (_) {}
-                recaptchaVerifiers[keyName] = null;
-            }
-            container.innerHTML = '';
-
-            const verifier = new firebase.auth.RecaptchaVerifier(containerId, {
-                size: 'invisible'
-            }, auth);
-            recaptchaVerifiers[keyName] = verifier;
-            return verifier;
-        }
-
-        async function sendFirebasePhoneOtp(phone, containerId, keyName) {
-            const auth = getAuthInstance();
-            if (!auth) {
-                throw new Error('Firebase Phone Auth غير مهيأ. تأكد من تفعيل Phone Authentication في Firebase Console.');
-            }
-            const intlPhone = toInternationalEgyptPhone(phone);
-            const verifier = setupRecaptcha(containerId, keyName);
-            if (!verifier) {
-                throw new Error('تعذر تهيئة التحقق الأمني reCAPTCHA من Firebase.');
-            }
-            return await auth.signInWithPhoneNumber(intlPhone, verifier);
-        }
-
         function openAuthModal(mode = 'login') {
             const modal = document.getElementById('authModal');
             const modalBox = document.getElementById('authModalBox');
@@ -1962,20 +1765,9 @@
         function getRegistrationErrorMessage(error) {
             const code = error && error.code ? error.code : '';
             if (code.includes('permission-denied')) return 'تعذر إنشاء الحساب بسبب صلاحيات قاعدة البيانات. يرجى التواصل مع إدارة المتجر.';
-            if (code.includes('invalid-phone-number')) return 'رقم الموبايل غير صالح لإرسال كود التحقق عبر Firebase.';
-            if (code.includes('too-many-requests')) return 'تم إرسال طلبات تحقق كثيرة مؤقتًا. انتظر قليلًا ثم أعد المحاولة.';
-            if (code.includes('captcha-check-failed') || code.includes('auth/')) return 'تعذر إرسال كود التحقق من Firebase. تحقق من تفعيل Phone Auth والنطاقات المسموحة.';
             if (code.includes('unavailable') || code.includes('network')) return 'تعذر الاتصال بالخادم. تحقق من الإنترنت وحاول مرة أخرى.';
             if (code.includes('already-exists')) return 'رقم الموبايل مسجل بالفعل. سجل الدخول بدلاً من إنشاء حساب جديد.';
-            return (error && error.message) ? error.message : 'حدث خطأ أثناء إنشاء الحساب. لم يتم إكمال التسجيل، حاول مرة أخرى.';
-        }
-
-        function resetRegistrationOtpStep() {
-            pendingRegData = null;
-            pendingRegConfirmation = null;
-            document.getElementById('registerOtpForm').classList.add('hidden');
-            document.getElementById('registerStep1Form').classList.remove('hidden');
-            clearRegistrationError();
+            return 'حدث خطأ أثناء إنشاء الحساب. لم يتم إكمال التسجيل، حاول مرة أخرى.';
         }
 
         function toggleAuthForms(mode) {
@@ -1983,7 +1775,6 @@
             const regForm = document.getElementById('registerFormContainer');
             if (mode === 'register') {
                 clearRegistrationError();
-                resetRegistrationOtpStep();
                 loginForm.classList.add('hidden');
                 regForm.classList.remove('hidden');
             } else {
@@ -1992,99 +1783,7 @@
             }
         }
 
-        function completeUserLoginSession(user) {
-            localStorage.removeItem('topline_cart_guest');
-            state.currentUser = user;
-            localStorage.setItem('topline_session', JSON.stringify(user));
-            loadCurrentUserCart();
-            saveStateToLocalStorage();
-            renderAuthNav();
-            updateCartUI();
-            closeAuthModal();
-            showToast(`أهلاً بك مجدداً يا ${user.name}`);
-            if (user.role === 'admin') {
-                switchTab('admin');
-            }
-        }
-
-        function openDeviceOtpModal(subtitleText) {
-            const modal = document.getElementById('deviceOtpModal');
-            const modalBox = document.getElementById('deviceOtpModalBox');
-            const errBox = document.getElementById('deviceOtpError');
-            const subEl = document.getElementById('deviceOtpSubtitle');
-            if (errBox) {
-                errBox.textContent = '';
-                errBox.classList.add('hidden');
-            }
-            if (subEl && subtitleText) {
-                subEl.textContent = subtitleText;
-            }
-            document.getElementById('deviceOtpCode').value = '';
-            modal.classList.remove('opacity-0', 'pointer-events-none');
-            modalBox.classList.remove('scale-95');
-        }
-
-        function closeDeviceOtpModal() {
-            const modal = document.getElementById('deviceOtpModal');
-            const modalBox = document.getElementById('deviceOtpModalBox');
-            modal.classList.add('opacity-0', 'pointer-events-none');
-            modalBox.classList.add('scale-95');
-            pendingLoginUser = null;
-            pendingLoginDeviceId = null;
-            pendingLoginConfirmation = null;
-        }
-
-        async function resendDeviceOtp() {
-            const errBox = document.getElementById('deviceOtpError');
-            if (!pendingLoginUser) return;
-            const targetPhone = pendingLoginUser.phone || '01097071434';
-            try {
-                pendingLoginConfirmation = await sendFirebasePhoneOtp(targetPhone, 'deviceOtpRecaptchaContainer', 'deviceOtp');
-                if (errBox) errBox.classList.add('hidden');
-                showToast('تم إعادة إرسال كود التحقق عبر Firebase');
-            } catch (err) {
-                if (errBox) {
-                    errBox.textContent = getRegistrationErrorMessage(err);
-                    errBox.classList.remove('hidden');
-                }
-            }
-        }
-
-        async function handleVerifyDeviceOtp(e) {
-            e.preventDefault();
-            const errBox = document.getElementById('deviceOtpError');
-            const btn = document.getElementById('verifyDeviceOtpBtn');
-            const code = document.getElementById('deviceOtpCode').value.trim();
-
-            if (!pendingLoginConfirmation || !pendingLoginUser) {
-                if (errBox) {
-                    errBox.textContent = 'انتهت جلسة التحقق. أعد تسجيل الدخول وطلب الكود.';
-                    errBox.classList.remove('hidden');
-                }
-                return;
-            }
-
-            btn.disabled = true;
-            btn.textContent = 'جاري التحقق من الكود...';
-
-            try {
-                await pendingLoginConfirmation.confirm(code);
-                const verifiedUser = markDeviceTrustedForUser(pendingLoginUser);
-                const loggedUser = { ...verifiedUser };
-                closeDeviceOtpModal();
-                completeUserLoginSession(loggedUser);
-            } catch (err) {
-                if (errBox) {
-                    errBox.textContent = 'كود التحقق غير صحيح أو منتهي الصلاحية. حاول مرة أخرى.';
-                    errBox.classList.remove('hidden');
-                }
-            } finally {
-                btn.disabled = false;
-                btn.textContent = 'تأكيد الكود وتسجيل الدخول';
-            }
-        }
-
-        async function handleLogin(e) {
+        function handleLogin(e) {
             e.preventDefault();
             const rawIdentifier = document.getElementById('loginIdentifier').value.trim();
             const normalizedPhone = normalizePhoneNumber(rawIdentifier);
@@ -2096,28 +1795,22 @@
                 return (emailMatch || phoneMatch) && u.password === pass;
             });
 
-            if (!foundUser) {
-                showToast("رقم الموبايل أو كلمة السر غير صحيحة", "error");
-                return;
-            }
-
-            // Admin requires Firebase OTP every time logging in from a new/unfamiliar device
-            if (foundUser.role === 'admin' && !isDeviceTrustedForUser(foundUser)) {
-                const adminPhone = foundUser.phone || '01097071434';
-                try {
-                    pendingLoginUser = foundUser;
-                    pendingLoginDeviceId = getOrCreateDeviceId();
-                    pendingLoginConfirmation = await sendFirebasePhoneOtp(adminPhone, 'deviceOtpRecaptchaContainer', 'deviceOtp');
-                    openDeviceOtpModal(`دخول الأدمن من جهاز جديد: تم إرسال كود Firebase إلى ${adminPhone}`);
-                } catch (err) {
-                    pendingLoginUser = null;
-                    pendingLoginConfirmation = null;
-                    showToast(getRegistrationErrorMessage(err), "error");
+            if (foundUser) {
+                localStorage.removeItem('topline_cart_guest');
+                state.currentUser = foundUser;
+                localStorage.setItem('topline_session', JSON.stringify(foundUser));
+                loadCurrentUserCart();
+                saveStateToLocalStorage();
+                renderAuthNav();
+                updateCartUI();
+                closeAuthModal();
+                showToast(`أهلاً بك مجدداً يا ${foundUser.name}`);
+                if (foundUser.role === 'admin') {
+                    switchTab('admin');
                 }
-                return;
+            } else {
+                showToast("رقم الموبايل أو كلمة السر غير صحيحة", "error");
             }
-
-            completeUserLoginSession(foundUser);
         }
 
         async function handleRegister(e) {
@@ -2151,7 +1844,7 @@
             }
 
             submitBtn.disabled = true;
-            submitBtn.textContent = 'جاري إرسال كود Firebase...';
+            submitBtn.textContent = 'جاري إنشاء الحساب...';
 
             try {
                 const existing = await db.collection('users')
@@ -2164,62 +1857,14 @@
                     return;
                 }
 
-                // Send Firebase Phone OTP once during account creation
-                pendingRegData = { name, phone, password };
-                pendingRegConfirmation = await sendFirebasePhoneOtp(phone, 'regRecaptchaContainer', 'register');
-
-                document.getElementById('regOtpTargetPhone').textContent = toInternationalEgyptPhone(phone);
-                document.getElementById('regOtpCode').value = '';
-                document.getElementById('registerStep1Form').classList.add('hidden');
-                document.getElementById('registerOtpForm').classList.remove('hidden');
-                showToast('تم إرسال كود التحقق إلى رقم الموبايل');
-            } catch (error) {
-                console.error('Registration OTP send error:', error);
-                showRegistrationError(getRegistrationErrorMessage(error));
-            } finally {
-                submitBtn.disabled = false;
-                submitBtn.textContent = 'إرسال كود التحقق وإنشاء الحساب';
-            }
-        }
-
-        async function resendRegistrationOtp() {
-            if (!pendingRegData) return;
-            clearRegistrationError();
-            try {
-                pendingRegConfirmation = await sendFirebasePhoneOtp(pendingRegData.phone, 'regRecaptchaContainer', 'register');
-                showToast('تم إعادة إرسال كود التحقق');
-            } catch (error) {
-                showRegistrationError(getRegistrationErrorMessage(error));
-            }
-        }
-
-        async function handleVerifyRegisterOtp(e) {
-            e.preventDefault();
-            clearRegistrationError();
-            const otpCode = document.getElementById('regOtpCode').value.trim();
-            const verifyBtn = document.getElementById('regVerifyOtpBtn');
-
-            if (!pendingRegData || !pendingRegConfirmation) {
-                showRegistrationError('انتهت جلسة التحقق. أعد إدخال البيانات لإرسال كود جديد.');
-                resetRegistrationOtpStep();
-                return;
-            }
-
-            verifyBtn.disabled = true;
-            verifyBtn.textContent = 'جاري تأكيد الكود...';
-
-            try {
-                await pendingRegConfirmation.confirm(otpCode);
-
                 const newUser = {
                     id: 'usr_' + Date.now(),
-                    name: pendingRegData.name,
-                    phone: pendingRegData.phone,
-                    email: `${pendingRegData.phone}@phone.topline.local`,
-                    password: pendingRegData.password,
+                    name,
+                    phone,
+                    email: `${phone}@phone.topline.local`,
+                    password,
                     role: 'customer',
                     phoneVerified: true,
-                    trustedDevices: [getOrCreateDeviceId()],
                     createdAt: new Date().toISOString()
                 };
 
@@ -2232,144 +1877,23 @@
                     console.warn('Local cache save failed after cloud registration:', storageError);
                 }
 
-                pendingRegData = null;
-                pendingRegConfirmation = null;
-                document.getElementById('registerStep1Form').reset();
-                document.getElementById('registerOtpForm').reset();
-                resetRegistrationOtpStep();
+                localStorage.removeItem('topline_cart_guest');
+                state.currentUser = newUser;
+                state.cart = [];
+                localStorage.setItem('topline_session', JSON.stringify(newUser));
+                renderAuthNav();
+                updateCartUI();
                 renderAdminUsers();
                 updateDashboardStats();
+                document.getElementById('registerStep1Form').reset();
                 closeAuthModal();
-                completeUserLoginSession(newUser);
-                showToast('تم تأكيد الكود وإنشاء حسابك بنجاح في Top Line Store');
+                showToast('تم إنشاء حسابك بنجاح في Top Line Store');
             } catch (error) {
-                console.error('Register OTP confirm error:', error);
-                showRegistrationError('كود التحقق غير صحيح أو منتهي الصلاحية. تحقق من الكود وحاول مرة أخرى.');
+                console.error('Registration error:', error);
+                showRegistrationError(getRegistrationErrorMessage(error));
             } finally {
-                verifyBtn.disabled = false;
-                verifyBtn.textContent = 'تأكيد الكود وإتمام إنشاء الحساب';
-            }
-        }
-
-        function openForgotPasswordModal() {
-            closeAuthModal();
-            const modal = document.getElementById('forgotPasswordModal');
-            const modalBox = document.getElementById('forgotPasswordModalBox');
-            const errBox = document.getElementById('forgotError');
-            if (errBox) {
-                errBox.textContent = '';
-                errBox.classList.add('hidden');
-            }
-            document.getElementById('forgotStep1Form').classList.remove('hidden');
-            document.getElementById('forgotStep2Form').classList.add('hidden');
-            document.getElementById('forgotStep1Form').reset();
-            document.getElementById('forgotStep2Form').reset();
-            pendingForgotPhone = null;
-            pendingForgotUserId = null;
-            pendingForgotConfirmation = null;
-            modal.classList.remove('opacity-0', 'pointer-events-none');
-            modalBox.classList.remove('scale-95');
-        }
-
-        function closeForgotPasswordModal() {
-            const modal = document.getElementById('forgotPasswordModal');
-            const modalBox = document.getElementById('forgotPasswordModalBox');
-            modal.classList.add('opacity-0', 'pointer-events-none');
-            modalBox.classList.add('scale-95');
-        }
-
-        async function handleSendForgotOtp(e) {
-            e.preventDefault();
-            const errBox = document.getElementById('forgotError');
-            const btn = document.getElementById('sendForgotOtpBtn');
-            const phone = normalizePhoneNumber(document.getElementById('forgotPhone').value.trim());
-
-            if (errBox) {
-                errBox.textContent = '';
-                errBox.classList.add('hidden');
-            }
-
-            const matchedUser = state.users.find(u => u.phone && normalizePhoneNumber(u.phone) === phone);
-            if (!matchedUser) {
-                if (errBox) {
-                    errBox.textContent = 'رقم الموبايل غير مسجل في أي حساب.';
-                    errBox.classList.remove('hidden');
-                }
-                return;
-            }
-
-            btn.disabled = true;
-            btn.textContent = 'جاري إرسال الكود...';
-
-            try {
-                pendingForgotPhone = phone;
-                pendingForgotUserId = matchedUser.id;
-                pendingForgotConfirmation = await sendFirebasePhoneOtp(phone, 'forgotRecaptchaContainer', 'forgot');
-
-                document.getElementById('forgotStep1Form').classList.add('hidden');
-                document.getElementById('forgotStep2Form').classList.remove('hidden');
-                showToast('تم إرسال كود استعادة كلمة السر عبر Firebase');
-            } catch (err) {
-                if (errBox) {
-                    errBox.textContent = getRegistrationErrorMessage(err);
-                    errBox.classList.remove('hidden');
-                }
-            } finally {
-                btn.disabled = false;
-                btn.textContent = 'إرسال كود التحقق';
-            }
-        }
-
-        async function handleResetPasswordWithOtp(e) {
-            e.preventDefault();
-            const errBox = document.getElementById('forgotError');
-            const btn = document.getElementById('resetPassConfirmBtn');
-            const otpCode = document.getElementById('forgotOtpCode').value.trim();
-            const newPass = document.getElementById('forgotNewPassword').value;
-
-            if (newPass.length < 6) {
-                if (errBox) {
-                    errBox.textContent = 'كلمة السر الجديدة يجب ألا تقل عن 6 أحرف.';
-                    errBox.classList.remove('hidden');
-                }
-                return;
-            }
-
-            if (!pendingForgotConfirmation || !pendingForgotUserId) {
-                if (errBox) {
-                    errBox.textContent = 'انتهت جلسة التحقق. أعد إدخال رقم الموبايل.';
-                    errBox.classList.remove('hidden');
-                }
-                return;
-            }
-
-            btn.disabled = true;
-            btn.textContent = 'جاري تأكيد الكود وتحديث كلمة السر...';
-
-            try {
-                await pendingForgotConfirmation.confirm(otpCode);
-
-                const idx = state.users.findIndex(u => u.id === pendingForgotUserId);
-                if (idx > -1) {
-                    state.users[idx] = {
-                        ...state.users[idx],
-                        password: newPass
-                    };
-                    saveStateToLocalStorage();
-                    syncUserToCloud(state.users[idx]);
-                }
-
-                closeForgotPasswordModal();
-                showToast('تم تأكيد الكود وتغيير كلمة السر بنجاح. يمكنك تسجيل الدخول الآن.');
-                openAuthModal('login');
-            } catch (err) {
-                if (errBox) {
-                    errBox.textContent = 'كود التحقق غير صحيح أو منتهي الصلاحية.';
-                    errBox.classList.remove('hidden');
-                }
-            } finally {
-                btn.disabled = false;
-                btn.textContent = 'تأكيد الكود وتغيير كلمة السر';
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'إنشاء الحساب';
             }
         }
 
